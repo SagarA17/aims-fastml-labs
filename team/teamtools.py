@@ -1,13 +1,14 @@
 """Shared team tooling for Chit 2 (ADC2021 anomaly trigger, FPGA-L1). Plumbing only: no model choices live here.
 
-Use it from any notebook in capstone/team/:
+Use it from any notebook in team/ (the first cell of every notebook does this):
 
-    import sys; sys.path[:0] = ["../..", "."]          # the repo root (common/, capstone/) and this folder
     from teamtools import *
+    X, y = load("val")                                  # the data, from team/data/ (in the repo, no download)
     eff = evaluate(score_val, y_val)                    # {signal: TPR at FPR 1e-5}
     record("my-ae-6bit", task="T3", seed=0, eff=eff, cost=cost(model))
-    summary()                                           # mean ± std over seeds, one row per design
-    plot_front()                                        # TPR vs. multipliers at RF 5, with the budget line
+    save_model(model, "my-ae-6bit-s0", builder="qat_mlp", kwargs=dict(cfg=..., sizes=...), metrics=eff)
+    model = load_model("my-ae-6bit-s0")                 # anyone can reload it after `git pull`
+    summary(); plot_front()
 
 Rules this file enforces for everybody, so results stay comparable:
   * choose designs on VAL (`split="val"`); report final numbers on TEST once, at the end (T6);
@@ -15,17 +16,92 @@ Rules this file enforces for everybody, so results stay comparable:
   * compare designs over >= 3 seeds: at FPR 1e-5 only ~10 background events set the threshold.
 """
 import csv
+import json
 import math
 import os
+import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
+HERE = Path(__file__).resolve().parent                  # team/
+ROOT = HERE.parent                                      # the repo root: common/, capstone/
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from capstone.data.adc2021 import FPR, SIGNALS, efficiency_at_fpr
 
-HERE = Path(__file__).resolve().parent
+DATA = HERE / "data" / "adc2021"                        # train.npz (X), val.npz (X, y), test.npz (X, y): the course's fixed splits
+MODELS = HERE / "models"                                # one folder per saved model: weights.pt + model.json
 RESULTS = HERE / "results" / "results.csv"
+
+
+def load(split="train", max_items=None):
+    """(X, y) for "train" / "val" / "test", read from team/data/ (committed in the repo). The same arrays and splits as
+    capstone.data.adc2021.load (checked identical); y is None for train. Falls back to the course loader if the file is missing.
+    max_items keeps a prefix (fine for train; for val/test it makes the 1e-5 threshold noisy: score on the full split)."""
+    path = DATA / f"{split}.npz"
+    if not path.exists():
+        from capstone.data.adc2021 import load as course_load
+        return course_load(split, max_items)
+    with np.load(path) as z:
+        X = z["X"][:max_items] if max_items else z["X"]
+        y = None if split == "train" else (z["y"][:max_items] if max_items else z["y"]).astype(np.int64)
+    return np.ascontiguousarray(X), y
+
+
+# ---------- sharing models through the repo ----------
+def _builders():
+    from common.compress import mlp, qat_mlp
+    return dict(mlp=mlp, qat_mlp=qat_mlp)
+
+
+BUILDERS = {}                                            # your own builders: register_builder("my_vae", make_vae)
+
+
+def register_builder(name, fn):
+    """Make a model class/function rebuildable by name: fn(**kwargs) -> nn.Module. Put the function in team/models_zoo.py so everyone has it."""
+    BUILDERS[name] = fn
+
+
+def save_model(model, name, builder, kwargs, owner="", metrics=None, preprocess="", notes=""):
+    """Save team/models/<name>/weights.pt (state_dict) + model.json (how to rebuild it, and its numbers). Small: commit and push it.
+    builder: "qat_mlp", "mlp", or a name given to register_builder; kwargs: the arguments that rebuild the same architecture."""
+    import torch
+    d = MODELS / name
+    d.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), d / "weights.pt")
+    meta = dict(name=name, builder=builder, kwargs=kwargs, owner=owner, preprocess=preprocess, notes=notes,
+                metrics={k: float(v) for k, v in (metrics or {}).items()}, saved=time.strftime("%Y-%m-%d %H:%M"))
+    (d / "model.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str))
+    size = (d / "weights.pt").stat().st_size
+    print(f"saved {os.path.relpath(d, ROOT)} ({size / 1e3:.0f} kB)" + ("  ⚠ over 50 MB: too big for the repo" if size > 50e6 else ""))
+    return d
+
+
+def load_model(name):
+    """Rebuild a model saved with save_model (from team/models/<name>/), in eval mode."""
+    import torch
+    meta = json.loads((MODELS / name / "model.json").read_text())
+    fn = {**_builders(), **BUILDERS}.get(meta["builder"])
+    if fn is None:
+        raise KeyError(f"builder '{meta['builder']}' unknown: import/register it first (team/models_zoo.py)")
+    kw = dict(meta["kwargs"])
+    if "cfg" in kw:                                       # json turns tuples into lists
+        kw["cfg"] = [tuple(c) for c in kw["cfg"]]
+    if "sizes" in kw:
+        kw["sizes"] = tuple(kw["sizes"])
+    model = fn(**kw)
+    model.load_state_dict(torch.load(MODELS / name / "weights.pt", map_location="cpu"))
+    return model.eval()
+
+
+def list_models():
+    """Table of the shared models: name, owner, builder, metrics."""
+    import pandas as pd
+    rows = [json.loads(p.read_text()) for p in sorted(MODELS.glob("*/model.json"))]
+    return pd.DataFrame([{**{k: r.get(k) for k in ("name", "owner", "builder", "saved", "notes")}, **r.get("metrics", {})} for r in rows])
 TPR_COLS = ["tpr_A4l", "tpr_LQbtau", "tpr_h0tautau", "tpr_hpmtaunu"]          # same order as SIGNALS
 COST_COLS = ["params", "macs", "nonzero_weights", "mults_rf1", "mults_rf5"]
 COLUMNS = ["time", "name", "task", "split", "seed"] + TPR_COLS + COST_COLS + ["notes"]
@@ -141,4 +217,4 @@ def plot_front(split="val", cost_col="mults_rf5", ax=None):
     return ax
 
 
-__all__ = ["BUDGET", "FPR", "SIGNALS", "evaluate", "lepton_count_score", "cost", "record", "load_results", "summary", "plot_front", "RESULTS"]
+__all__ = ["BUDGET", "FPR", "SIGNALS", "load", "save_model", "load_model", "list_models", "register_builder", "evaluate", "lepton_count_score", "cost", "record", "load_results", "summary", "plot_front", "RESULTS"]

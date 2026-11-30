@@ -1,5 +1,7 @@
 # AIMS Edge ML for Science: Labs and Assignments
 
+> **Team workspace (Chit 2, anomaly trigger):** everything we share (notebooks, data, models, results) is in [`team/`](team/README.md). Work on the `team` branch.
+
 New material appears here as the course goes on. **Everything runs in Google Colab, with a GPU.** You don't need to install anything on your laptop.
 
 ## Getting started (first time)
