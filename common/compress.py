@@ -58,7 +58,7 @@ def train(model, X, y, epochs=4, bs=1024, lr=3e-3, loss_fn=None, seed=None, devi
     return model.cpu().eval() if device is not None else model.eval()
 
 
-@torch.inference_mode()
+@torch.no_grad()      # not inference_mode: it marks tensors Brevitas caches, and the ONNX/QONNX export then fails
 def logits(model, X, bs=65536):
     model.eval()
     return torch.cat([model(X[i:i + bs]) for i in range(0, len(X), bs)])

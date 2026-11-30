@@ -9,3 +9,4 @@ my_models/
 onnx/
 my_results/
 !capstone/data/
+submissions/

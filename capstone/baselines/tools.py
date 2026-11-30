@@ -38,7 +38,7 @@ def fit(model, X, y, epochs=5, bs=256, lr=3e-3, loss_fn=None, device=None, class
     return model.cpu().eval()
 
 
-@torch.inference_mode()
+@torch.no_grad()      # not inference_mode: it marks tensors Brevitas caches, and the ONNX/QONNX export then fails
 def predict(model, X, bs=1024, device=None):
     """Model outputs on X (numpy), as a numpy array (computed on the GPU if there is one; the model is left on the CPU)."""
     device = _device(device)
