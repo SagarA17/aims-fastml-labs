@@ -9,9 +9,15 @@ you count, and measure on your laptop with a stated correction. That's how a lot
 ## FPGA-L1: a Level-1 trigger FPGA
 - **Spec:** a new input every 25 ns (II ≤ ⟨5⟩ cycles at 200 MHz), latency ≤ ⟨N⟩ cycles, ≤ ⟨D⟩ DSPs, ≤ ⟨L⟩ LUTs (C-synthesis estimates).
   The LUT limit is a rule on your card (a multiple of the baseline's synthesized LUTs); the number is given on Monday, after the instructor synthesizes the baseline.
-- **How you evaluate:** convert with `common/hls.py` (bit-exact emulation on your laptop), estimate resources with `dense_summary` and the synthesis grid (Lab 3),
-  then submit with `common/submit.py` for instructor **C-synthesis** (2 rounds, ≤ 2 designs each).
-- **Synthesizable designs:** built from the provided Brevitas builder `qat_mlp` (any widths, so autoencoders too). Anything else you may cost on paper.
+- **Any architecture** that hls4ml can convert: PyTorch (plain or Brevitas) or Keras (Keras 3, QKeras, HGQ). Dense, convolution, pooling, batch norm and the common
+  activations all convert; if a layer doesn't, hls4ml tells you when you try.
+- **What the design computes:** the model's output is what the FPGA would output: **one score** per input (Chit 1: a score you threshold; Chit 2: the anomaly score
+  itself, computed inside the model). Input preprocessing (e.g. scaling) happens *before* the FPGA, outside the model.
+- **How you evaluate:** in your notebook, with hls4ml's emulation (`compile()` then `predict()`, Lab 3): the metric of your chit, and how close the emulation is to your model.
+- **How you get resources and latency:** `make_submission(model, team, name, example_input, reuse_factor=..., io_type=...)` from `common/submit.py`. It exports your
+  model (ONNX/QONNX or `.keras`), checks that hls4ml converts and compiles it, and writes `submissions/<team>__<name>.zip`. Send the zip to the instructor, who runs
+  **C-synthesis** (2 rounds, ≤ 2 designs each) and sends back the numbers: latency, II, DSP, LUT, FF, BRAM, estimated clock. Nothing else is evaluated for you.
+  Optional settings: `clock_period`, `default_precision`, `strategy` (`"Latency"` or `"Resource"`), and `hls_config` (your edits of hls4ml's config dict, e.g. per-layer precision).
 - **Typical levers:** bit width (DSP → LUT below ~10 bits), pruning, reuse factor (II ↔ resources), and width/depth.
 
 ## FPGA-ns: a qubit-control FPGA (RFSoC-class)

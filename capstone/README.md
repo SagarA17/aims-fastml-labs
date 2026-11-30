@@ -46,5 +46,5 @@ Lead with the budget, not the dataset: the audience has a different chit.
 ## Rules
 - 🟩 **AI-on** for code. 🟥 **AI-off** for the model choice, for the numbers in your budget analysis, and for the Q&A. You must be able to explain every line and every number you show. Please do not use AI for creative choices!
 - Use only your chit's data, with the **fixed splits** from its loader. Don't tune on the test split.
-- FPGA teams: only designs built from the provided builders can be synthesized (see `targets.md`). You may *cost* anything.
+- FPGA teams: any architecture that hls4ml converts can be synthesized; submit it with `common/submit.py` (see `targets.md`).
 - Cite the papers you build on. Comparing your result with the published reference design is encouraged.
