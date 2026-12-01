@@ -64,12 +64,12 @@ class threads:
         torch.set_num_threads(s.old)
 
 
-@torch.inference_mode()
 def torch_logits(model, X, bs=2048):
     """Run a PyTorch model over many inputs in batches (small batches keep the graph net's memory low). Returns logits on the CPU."""
-    model = model.cpu().eval()
+    model = model.cpu().eval()               # outside inference mode (a move inside it would make the weights read-only "inference tensors")
     X = torch.as_tensor(np.asarray(X, dtype=np.float32))
-    return torch.cat([model(X[i:i + bs]) for i in range(0, len(X), bs)])
+    with torch.inference_mode():
+        return torch.cat([model(X[i:i + bs]) for i in range(0, len(X), bs)])
 
 
 def ort_logits(sess, X, bs=2048):

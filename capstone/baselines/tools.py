@@ -38,20 +38,21 @@ def fit(model, X, y, epochs=5, bs=256, lr=3e-3, loss_fn=None, device=None, class
     return model.cpu().eval()
 
 
-@torch.inference_mode()
 def predict(model, X, bs=1024, device=None):
     """Model outputs on X (numpy), as a numpy array (computed on the GPU if there is one; the model is left on the CPU)."""
     device = _device(device)
-    model = model.to(device).eval()
-    X = torch.as_tensor(X)
-    out = torch.cat([model(X[i:i + bs].to(device).float()).float().cpu() for i in range(0, len(X), bs)]).numpy()
+    model = model.to(device).eval()          # move the model OUTSIDE inference mode: inside it, the moved weights would become read-only
+    X = torch.as_tensor(X)                   # "inference tensors", and later training or ONNX export of the model would fail
+    with torch.inference_mode():
+        out = torch.cat([model(X[i:i + bs].to(device).float()).float().cpu() for i in range(0, len(X), bs)]).numpy()
     model.cpu()
     return out
 
 
 def to_onnx(model, example, path):
     """Export with a dynamic batch dimension. `example`: one input with its batch dimension, e.g. X[:1]."""
-    model = model.cpu().eval()
+    from common.hls import plain_copy
+    model = plain_copy(model)                # ordinary tensors only, also for a model that was moved inside inference mode
     torch.onnx.export(model, torch.as_tensor(example).float(), path, input_names=["x"], output_names=["y"],
                       dynamic_axes={"x": {0: "batch"}, "y": {0: "batch"}}, opset_version=17, dynamo=False)
     return path
