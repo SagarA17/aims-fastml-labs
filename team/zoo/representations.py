@@ -47,7 +47,7 @@ def _block(name, X, F):
 
 
 class Representation:
-    """Blocks -> (optional PCA) -> each column divided by its 99.9% |value| on train (keeps inputs inside the quantizer's range)."""
+    """Blocks -> (optional PCA) -> each column divided by the 99.9% of its non-zero |values| on train (inside the quantizer's range)."""
     name = "representation"
 
     def __init__(self, parts=("raw",), pca=None, mean=None, comps=None, scale=None):
@@ -70,7 +70,11 @@ class Representation:
             k = int(self.pca) if self.pca >= 1 else int(np.searchsorted(np.cumsum(var), self.pca) + 1)
             self.comps = vt[:k].astype(np.float32)
             Z = (Z - self.mean) @ self.comps.T
-        self.scale = np.maximum(np.quantile(np.abs(Z), 0.999, axis=0), 1e-6).astype(np.float32)
+        # 99.9% of the NON-ZERO values per column: a rarely filled slot has a 99.9% quantile of 0, and dividing by ~0 turned
+        # its values into saturated "slot filled" flags (found in the first full run; models saved before keep their old scale)
+        A = np.abs(Z)
+        self.scale = np.array([np.quantile(a[a > 0], 0.999) if (a > 0).any() else 1.0 for a in A.T], dtype=np.float32)
+        self.scale[self.scale <= 0] = 1.0
         return self
 
     def __call__(self, X, F=None):

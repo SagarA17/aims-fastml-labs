@@ -10,9 +10,12 @@ PyTorch + Brevitas, the same route as the hls4ml-tutorial (1b_train_pytorch, 2b_
     record("my-design", part="3_my-design", seed=0, eff=eff, cost=cost(model))
     save_model(model, "my-design-s0", "score_ae", dict(sizes=[57, 32, 8, 32, 57], bits=8), prep=prep, metrics=eff)
 
+For repeated experiments, use ExperimentConfig + run_experiment instead of copying the seed/train/evaluate loop.
+
 Sections: data · preprocessing · models · training · scoring · results · sharing models · FPGA
 """
 import csv
+from dataclasses import dataclass
 import importlib.util
 import json
 import math
@@ -36,6 +39,18 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 # The chit card. LUT limit = 1.5 x the baseline's synthesized LUTs (number from the instructor).
 BUDGET = dict(clock_mhz=200, ii_cycles=5, latency_cycles=50, dsps=1000, reuse_factor=5, fpr=FPR)
+
+@dataclass(frozen=True)
+class ExperimentConfig:
+    """Settings shared by repeatable train/evaluate runs."""
+
+    name: str
+    part: int = 1
+    seeds: tuple = (0, 1, 2)
+    epochs: int = 10
+    batch_size: int = 1024
+    learning_rate: float = 3e-3
+    fpr: float = FPR
 
 
 # ---------------------------------------------------------------- data
@@ -348,6 +363,53 @@ def save_model(model, name, builder, kwargs, prep=None, owner="", metrics=None, 
     print(f"saved team/models/{name} ({(d / 'weights.pt').stat().st_size / 1e3:.0f} kB)")
 
 
+
+def run_experiment(config, make_model, x_train, x_val, y_val, *, prep=None, builder=None,
+                   model_kwargs=None, owner="", save_models=False, save_results=True, verbose=False):
+    """Train one model per seed, measure it, and optionally save the results and model.
+
+    make_model(seed) builds a fresh model. The arrays must already use the same input
+    representation; pass its prep object so the saved model can preprocess future inputs.
+    """
+    import pandas as pd
+
+    if not config.seeds:
+        raise ValueError("ExperimentConfig.seeds must contain at least one seed")
+    if save_models and builder is None:
+        raise ValueError("Set builder when save_models=True")
+
+    rows = []
+    for seed in config.seeds:
+        model = make_model(seed)
+        train(
+            model,
+            x_train,
+            epochs=config.epochs,
+            bs=config.batch_size,
+            lr=config.learning_rate,
+            seed=seed,
+            verbose=verbose,
+        )
+        eff = evaluate(predict(model, x_val), y_val, fpr=config.fpr)
+        model_cost = cost(model, input_shape=(x_train.shape[1],))
+
+        if save_results:
+            record(config.name, part=config.part, seed=seed, eff=eff, cost=model_cost)
+        if save_models:
+            save_model(
+                model,
+                f"{config.name}-s{seed}",
+                builder,
+                model_kwargs or {},
+                prep=prep,
+                owner=owner,
+                metrics=eff,
+            )
+
+        rows.append({"seed": seed, **eff, **model_cost})
+
+    return pd.DataFrame(rows)
+
 def load_model(name):
     """Rebuild a shared model, in eval mode. model.prep = its preprocessing (if saved), model.meta = its model.json."""
     _import_zoo()
@@ -397,6 +459,6 @@ def fpga_predict(hm, model, x, bs=100_000):
     return out[:, 0] if out.shape[1] == 1 else out
 
 
-__all__ = ["BUDGET", "DEVICE", "FPR", "SIGNALS", "load", "lepton_count_score", "Pow2Scale", "register_prep", "make_ae", "ScoreModel",
+__all__ = ["BUDGET", "DEVICE", "FPR", "SIGNALS", "ExperimentConfig", "run_experiment", "load", "lepton_count_score", "Pow2Scale", "register_prep", "make_ae", "ScoreModel",
            "make_score_ae", "loss_weights", "prune_ae", "strip_pruning", "train", "predict", "evaluate", "cost", "record", "record_synthesis", "load_results", "summary",
            "plot_front", "register_builder", "save_model", "load_model", "list_models", "to_hls", "fpga_predict"]
