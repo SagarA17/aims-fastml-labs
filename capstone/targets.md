@@ -8,7 +8,8 @@ you count, and measure on your laptop with a stated correction. That's how a lot
 
 ## FPGA-L1: a Level-1 trigger FPGA
 - **Spec:** a new input every 25 ns (II ≤ ⟨5⟩ cycles at 200 MHz), latency ≤ ⟨N⟩ cycles, ≤ ⟨D⟩ DSPs, ≤ ⟨L⟩ LUTs (C-synthesis estimates).
-  The LUT limit is a rule on your card (a multiple of the baseline's synthesized LUTs); the number is given on Monday, after the instructor synthesizes the baseline.
+  The LUT limit on your card is 1.5 × the baseline's synthesized LUTs. All synthesis numbers (the baselines' and yours) are Vitis HLS 2023.1 C-synthesis estimates
+  for the part `xcu250-figd2104-2L-e` at a 5 ns clock (200 MHz).
 - **Any architecture** that hls4ml can convert: PyTorch (plain or Brevitas) or Keras (Keras 3, QKeras, HGQ). Dense, convolution, pooling, batch norm and the common
   activations all convert; if a layer doesn't, hls4ml tells you when you try.
 - **What the design computes:** the model's output is what the FPGA would output: **one score** per input (Chit 1: a score you threshold; Chit 2: the anomaly score
