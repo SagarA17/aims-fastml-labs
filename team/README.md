@@ -17,7 +17,7 @@ Unsupervised anomaly detection on LHC collisions (ADC2021), deployed as an FPGA 
 |---|---|---|---|
 | 0 | `part0_baseline` | baseline + lepton count (3 seeds) | |
 | 1 | `part1_data` | EDA, topology, choosing the input representation | Waleed |
-| 2 | `part2_budget` | the budget in numbers (🟥 by hand) | |
+| 2 | `part2_budget` | the budget in numbers (🟥 by hand) | Uriel |
 | 3 | `part3_<name>` | one candidate each (copy the template) | |
 | 4 | `part4_fpga` | convert, emulate, submit, log synthesis | |
 | 5 | `part5_compression` | bits, pruning, the front | |
