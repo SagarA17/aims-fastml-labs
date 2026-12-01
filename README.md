@@ -28,6 +28,7 @@ New material appears here as the course goes on. **Everything runs in Google Col
 | **A2: let HGQ choose the bit widths (a W tagger at ~50k BOPs)** (due Mon 30 Nov, 22:00) | [Open in Colab](https://colab.research.google.com/github/SagarA17/aims-fastml-labs/blob/main/A2_compression/A2.ipynb) |
 | **Capstone** (out Day 5, talks Day 10): start with `capstone/README.md`, then your chit in `capstone/chits.md` and its notebook in `capstone/baselines/`. FPGA teams: also `capstone/fpga_bridge.ipynb` | [Browse the folder](https://github.com/SagarA17/aims-fastml-labs/tree/main/capstone) |
 | **Lab 3: hls4ml (Day 6): start here** | [Open in Colab](https://colab.research.google.com/github/SagarA17/aims-fastml-labs/blob/main/lab03_hls4ml/lab03_start.ipynb) |
+| **Lab 4: reading a jet particle by particle, in real time (Day 7)** | [Open in Colab](https://colab.research.google.com/github/SagarA17/aims-fastml-labs/blob/main/lab04_deployment/lab04.ipynb) |
 
 | Folder | What |
 |---|---|
