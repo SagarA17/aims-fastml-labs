@@ -7,9 +7,10 @@ you count, and measure on your laptop with a stated correction. That's how a lot
 ---
 
 ## FPGA-L1: a Level-1 trigger FPGA
-- **Spec:** a new input every 25 ns (II ≤ ⟨5⟩ cycles at 200 MHz), latency ≤ ⟨N⟩ cycles, ≤ ⟨D⟩ DSPs, ≤ ⟨L⟩ LUTs (C-synthesis estimates).
+- **Spec:** a new input every 25 ns (II × clock period ≤ 25 ns), latency ≤ ⟨N⟩ ns, ≤ ⟨D⟩ DSPs, ≤ ⟨L⟩ LUTs (C-synthesis estimates).
   The LUT limit on your card is 1.5 × the baseline's synthesized LUTs. All synthesis numbers (the baselines' and yours) are Vitis HLS 2023.1 C-synthesis estimates
-  for the part `xcu250-figd2104-2L-e` at a 5 ns clock (200 MHz).
+  for the part `xcu250-figd2104-2L-e`. **Clock:** choose `clock_period` = 4.5, 5 (the baselines) or 5.5 ns in `make_submission`. Times in ns = cycles × your clock period,
+  and a design meets timing only if the *estimated clock* in your feedback is at most your clock period (no other periods: we don't chase timing closure).
 - **Any architecture** that hls4ml can convert: PyTorch (plain or Brevitas) or Keras (Keras 3, QKeras, HGQ). Dense, convolution, pooling, batch norm and the common
   activations all convert; if a layer doesn't, hls4ml tells you when you try.
 - **What the design computes:** the model's output is what the FPGA would output: **one score** per input (Chit 1: a score you threshold; Chit 2: the anomaly score
@@ -22,7 +23,7 @@ you count, and measure on your laptop with a stated correction. That's how a lot
 - **Typical levers:** bit width (DSP → LUT below ~10 bits), pruning, reuse factor (II ↔ resources), and width/depth.
 
 ## FPGA-ns: a qubit-control FPGA (RFSoC-class)
-- **Spec:** latency ≤ ⟨50 ns⟩ (≈ 10 cycles at ~200 MHz), II = 1, ≤ ⟨L⟩ LUTs, ≤ ⟨D⟩ DSPs.
+- **Spec:** latency ≤ ⟨50 ns⟩ (cycles × clock period; ≈ 10 cycles at 5 ns), II = 1, ≤ ⟨L⟩ LUTs, ≤ ⟨D⟩ DSPs. Same clock rule as FPGA-L1.
 - **How you evaluate:** exactly as FPGA-L1. The tight latency means fully unrolled, shallow, low-precision designs.
 
 ## MCU: a microcontroller (Cortex-M4/M7-class, emulated)

@@ -10,7 +10,7 @@ Data loaders live in `capstone/data/<chit>.py` and expose `load(split)` with **f
 ### Chit 1: Reading out a qubit in nanoseconds · **FPGA-ns**
 A superconducting qubit is measured by sending a microwave pulse and recording what comes back. Deciding |0⟩ vs. |1⟩ must happen fast enough to feed back into
 error correction. **Data:** raw ADC readout traces from a QICK/RFSoC system. **Task:** binary state discrimination. **Metric:** single-shot readout fidelity.
-**Budget:** latency ≤ **50 ns**, II = 1, ≤ **16 DSPs**, LUTs ≤ **165,368** (1.5 × the baseline design's 110,245 synthesized LUTs).
+**Budget:** latency ≤ **50 ns** (cycles × your clock period: 4.5, 5 or 5.5 ns), II = 1, ≤ **16 DSPs**, LUTs ≤ **165,368** (1.5 × the baseline design's 110,245 synthesized LUTs).
 **Baseline synthesis:** 6 cycles (30 ns), II = 1, 0 DSPs (its 2-bit weights become LUT logic), 110,245 LUTs.
 **Baseline:** fidelity 0.960. **Reference:** a published design reaches ~96% fidelity at ~32 ns. A matched filter with no ML at all (800 multiply-adds) also reaches 0.96.
 Can a network beat it, or match it with fewer resources? About 6% of the |1⟩ shots decay during the readout, so no design reaches 100%.
@@ -25,7 +25,7 @@ Triggers keep events that *look like* known physics. An anomaly-detection trigge
 State of the art reaches about 4–5% on A → 4ℓ; **anything above 1% is a good result**. The baseline autoencoder reaches 0.11%, and a simple count of leptons, with no ML at all, reaches 0.83%: beat that.
 A → 4ℓ is the headline because it stands out most, but an anomaly trigger must work for signals nobody predicted: **report and compare your designs on all four signals**, not only on A → 4ℓ.
 A design that wins on A → 4ℓ and loses on the other three is not a better trigger.
-**Budget:** II ≤ **5 cycles** at 200 MHz (one bunch crossing), latency ≤ **50 cycles** (250 ns), ≤ **1,000 DSPs**, LUTs ≤ **292,199** (1.5 × the baseline design's 194,799 synthesized LUTs, at reuse factor 5, anomaly score included).
+**Budget:** a new event every **25 ns** (one bunch crossing: II × clock period ≤ 25 ns, e.g. II ≤ 5 at 5 ns), latency ≤ **250 ns** (cycles × clock period), clock period 4.5, 5 or 5.5 ns, ≤ **1,000 DSPs**, LUTs ≤ **292,199** (1.5 × the baseline design's 194,799 synthesized LUTs, at reuse factor 5, anomaly score included).
 **Baseline synthesis:** II = 5, 24 cycles (120 ns), 69 DSPs, 194,799 LUTs.
 **Watch:** at 10⁻⁵, only 10–20 background events set the threshold, so small differences are noise: compare designs with several seeds.
 **Design rules:** any architecture hls4ml converts; your model outputs **the anomaly score itself** (computed inside the model, as on a real trigger FPGA; the baseline notebook shows how, with `common.compress.with_anomaly_score`); preprocessing happens outside the model.

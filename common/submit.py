@@ -8,6 +8,8 @@
   2. hls4ml converts that file and compiles the emulation here, so you know the design converts before you send it.
   3. A zip with the model file and your hls4ml settings is written to `submissions/<team>__<name>.zip`: send that zip to the instructor.
 You get back synthesis numbers only (latency, II, DSP, LUT, FF, BRAM, clock estimate). Evaluating your model is your job, in your notebook.
+Clock: `clock_period` is 4.5, 5.0 (default) or 5.5 ns. Latency in ns = latency in cycles × your clock period, and the design meets timing only if the
+estimated clock in your feedback is at most your clock period.
 
 Rules for the design (see `capstone/targets.md`): the model's output is what the FPGA would output (one score; your threshold is applied after),
 and input preprocessing happens before the model, outside it.
@@ -16,6 +18,7 @@ import contextlib, io, json, os, re, shutil, tempfile, time, zipfile
 import numpy as np
 
 PART = "xcu250-figd2104-2L-e"          # the FPGA part used for every synthesis run (budgets are relative to the baselines on this part)
+CLOCK_PERIODS = (4.5, 5.0, 5.5)        # ns: the clock periods a design may be synthesized at (the baselines use 5.0)
 SAFE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 SAFE_VALUE = re.compile(r"^[A-Za-z0-9_<>,.: \-]{0,64}$")
 SETTINGS_KEYS = {"team", "name", "framework", "reuse_factor", "io_type", "clock_period", "default_precision", "strategy", "hls_config",
@@ -68,8 +71,8 @@ def check_settings(s):
         raise ValueError("reuse_factor must be an integer between 1 and 4096")
     if s["io_type"] not in ("io_parallel", "io_stream"):
         raise ValueError("io_type must be 'io_parallel' or 'io_stream'")
-    if not (isinstance(s["clock_period"], (int, float)) and 1.0 <= s["clock_period"] <= 50.0):
-        raise ValueError("clock_period must be between 1 and 50 ns")
+    if not (isinstance(s["clock_period"], (int, float)) and float(s["clock_period"]) in CLOCK_PERIODS):
+        raise ValueError(f"clock_period must be one of {CLOCK_PERIODS} ns")
     if s["strategy"] not in ("Latency", "Resource"):
         raise ValueError("strategy must be 'Latency' or 'Resource'")
     if not re.fullmatch(r"(ap_)?u?fixed<\d{1,3},-?\d{1,3}(,[A-Z_]+){0,3}>", s["default_precision"]):
