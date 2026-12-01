@@ -19,12 +19,42 @@ you count, and measure on your laptop with a stated correction. That's how a lot
 - **How you get resources and latency:** `make_submission(model, team, name, example_input, reuse_factor=..., io_type=...)` from `common/submit.py`. It exports your
   model (ONNX/QONNX or `.keras`), checks that hls4ml converts and compiles it, and writes `submissions/<team>__<name>.zip`. Send the zip to the instructor, who runs
   **C-synthesis** (2 rounds, ≤ 2 designs each) and sends back the numbers: latency, II, DSP, LUT, FF, BRAM, estimated clock. Nothing else is evaluated for you.
-  Optional settings: `clock_period`, `default_precision`, `strategy` (`"Latency"` or `"Resource"`), and `hls_config` (your edits of hls4ml's config dict, e.g. per-layer precision).
+  Step by step: **Sending an FPGA design for synthesis**, below.
 - **Typical levers:** bit width (DSP → LUT below ~10 bits), pruning, reuse factor (II ↔ resources), and width/depth.
 
 ## FPGA-ns: a qubit-control FPGA (RFSoC-class)
 - **Spec:** latency ≤ ⟨50 ns⟩ (cycles × clock period; ≈ 10 cycles at 5 ns), II = 1, ≤ ⟨L⟩ LUTs, ≤ ⟨D⟩ DSPs. Same clock rule as FPGA-L1.
 - **How you evaluate:** exactly as FPGA-L1. The tight latency means fully unrolled, shallow, low-precision designs.
+
+## Sending an FPGA design for synthesis (chits 1 and 2)
+**1. Package the design**, in your notebook, after training and evaluating it:
+```python
+from common.submit import make_submission
+zip_path = make_submission(model, team="qubit_A", name="cnn_rf2", example_input=X_test[:1], reuse_factor=2, clock_period=5.0)
+```
+- `model`: your trained model, as it is in your notebook (PyTorch, Brevitas or Keras; on the CPU or the GPU does not matter).
+- `team`, `name`: your team and a short name for this design. Letters, digits and `_` only, starting with a letter. They become the file name `<team>__<name>.zip`.
+- `example_input`: one input **exactly as your model receives it** (already preprocessed), with the batch dimension, e.g. `X_test[:1]`.
+- `reuse_factor`: 1 = fully parallel; larger = fewer multipliers, but a new input only every `reuse_factor` cycles (II).
+- `clock_period`: 4.5, 5.0 (default, the baselines) or 5.5 ns. No other values.
+- Optional: `io_type` (`"io_parallel"` default, or `"io_stream"`), `strategy` (`"Latency"` default, or `"Resource"`), `default_precision` (`"fixed<16,6>"` default),
+  and `hls_config` (your edits of hls4ml's config dict, e.g. per-layer precision).
+
+It exports the model to a file with no code in it (QONNX for PyTorch, `.keras` for Keras), converts it with hls4ml and compiles hls4ml's emulation of it.
+If it prints `converted and compiled OK`, the design is ready. If it raises an error instead, the message says what to fix: fix it before sending.
+
+**2. Download the zip.** In Colab it is written inside the Colab machine, in a `submissions/` folder (`zip_path` is its full path). Get it onto your laptop with
+```python
+from google.colab import files; files.download(zip_path)
+```
+or with the file panel on the left (right-click the file → Download).
+
+**3. Send it to the instructor**, one zip per design, at most 2 designs per round. **Don't rename the zip**: the name must match the team and design name inside it.
+To compare two settings (e.g. reuse factor 1 vs. 4), make two zips with different `name`s.
+
+**4. What comes back:** for each design, latency (cycles and ns), II (cycles and ns), DSP, LUT, FF, BRAM, the estimated clock, and whether it meets your clock period
+("timing met"). Compare these with your card. Your chit's metric is yours to measure, in your notebook, with hls4ml's emulation (e.g. `to_hls` and
+`check_bit_exact` from `common/hls.py`, as in the baselines): nothing is evaluated for you.
 
 ## MCU: a microcontroller (Cortex-M4/M7-class, emulated)
 - **Spec:** int8 weights ≤ ⟨W⟩ bytes (flash), peak activations ≤ ⟨A⟩ bytes (SRAM), latency ≤ ⟨T⟩ at an assumed ⟨R⟩ MAC/s.
