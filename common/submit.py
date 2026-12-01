@@ -168,6 +168,8 @@ def _export_onnx(model, example_input, path):
         export_qonnx(model, x, export_path=raw)
     except ImportError:
         torch.onnx.export(model, x, raw, opset_version=14, dynamo=False)
+    from common.hls import prepare_onnx
+    prepare_onnx(raw)
     m = cleanup_model(ModelWrapper(raw))
     if any(n.op_type.startswith("Conv") for n in m.graph.node):
         m = m.transform(ConvertToChannelsLastAndClean())

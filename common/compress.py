@@ -38,6 +38,49 @@ def qat_mlp(cfg, sizes=SIZES):
     return nn.Sequential(*layers)
 
 
+
+class AnomalyScore(nn.Module):
+    """An autoencoder plus its anomaly score, as one model: output = sum_i w_i * (reconstruction_i - input_i)^2, shape (n, 1).
+    Built by `with_anomaly_score`. Everything is power-of-two fixed point, so hls4ml converts it bit-exactly, score included."""
+    def __init__(self, ae, weights, max_diff, bits=12):
+        import brevitas.nn as qnn
+        from brevitas.quant import Int8ActPerTensorFixedPoint, Uint8ActPerTensorFixedPoint, Int8WeightPerTensorFixedPoint
+        super().__init__()
+        self.ae = ae
+        n = len(weights)
+        self.diff_q = qnn.QuantIdentity(act_quant=Int8ActPerTensorFixedPoint, bit_width=bits, scaling_impl_type="const",
+                                        scaling_init=float(max_diff))
+        self.square_q = qnn.QuantIdentity(act_quant=Uint8ActPerTensorFixedPoint, bit_width=bits, scaling_impl_type="const",
+                                          scaling_init=float(max_diff) ** 2)
+        self.weighted_sum = qnn.QuantLinear(n, 1, bias=False, weight_quant=Int8WeightPerTensorFixedPoint, weight_bit_width=bits)
+        with torch.no_grad():
+            self.weighted_sum.weight.copy_(torch.as_tensor(np.asarray(weights, dtype=np.float32)).reshape(1, n))
+        self.weighted_sum.requires_grad_(False)
+
+    def __getitem__(self, i):          # model[0] is the input quantizer, as for qat_mlp (common.hls uses it to pre-quantize inputs)
+        return self.ae[i]
+
+    def forward(self, x):
+        xq = self.ae[0](x)
+        err = self.ae[1:](xq) - xq                      # reconstruction - (quantized) input
+        d = self.diff_q(err)
+        return self.weighted_sum(self.square_q(d * d))
+
+
+def with_anomaly_score(ae, weights, calib_X, bits=12):
+    """Wrap a trained `qat_mlp` autoencoder so that the model itself outputs the anomaly score (what a trigger FPGA must output):
+    the weighted sum of squared reconstruction errors, sum_i weights[i] * (out_i - in_i)^2. (Not dividing by the number of inputs changes no ranking.)
+    The difference, its square and the weights are `bits`-bit fixed point; the range of the difference is the smallest power of two above
+    its largest value on `calib_X` (training data). The autoencoder's weights are not changed."""
+    ae = ae.cpu().eval()
+    with torch.no_grad():
+        X = torch.as_tensor(np.asarray(calib_X[:200_000], dtype=np.float32))
+        xq = ae[0](X)
+        xq = xq.value if hasattr(xq, "value") else xq
+        err = ae[1:](xq) - xq
+    max_diff = 2.0 ** np.ceil(np.log2(float(err.abs().max()) + 1e-12))
+    return AnomalyScore(ae, weights, max_diff, bits).eval()
+
 def train(model, X, y, epochs=4, bs=1024, lr=3e-3, loss_fn=None, seed=None, device=None):
     """Adam + cosine schedule. loss_fn(logits, idx) overrides cross-entropy (idx = batch indices into X).
     device="cuda" trains on the GPU (the model comes back on the CPU, ready for scoring); the default trains on the CPU."""

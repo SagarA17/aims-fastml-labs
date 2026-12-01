@@ -24,9 +24,9 @@ Triggers keep events that *look like* known physics. An anomaly-detection trigge
 State of the art reaches about 4–5% on A → 4ℓ; **anything above 1% is a good result**. The baseline autoencoder reaches 0.11%, and a simple count of leptons, with no ML at all, reaches 0.83%: beat that.
 A → 4ℓ is the headline because it stands out most, but an anomaly trigger must work for signals nobody predicted: **report and compare your designs on all four signals**, not only on A → 4ℓ.
 A design that wins on A → 4ℓ and loses on the other three is not a better trigger.
-**Budget:** II ≤ **5 cycles** at 200 MHz (one bunch crossing), latency ≤ **50 cycles** (250 ns), ≤ **1,000 DSPs**, LUTs ≤ **1.5 × the baseline design's synthesized LUTs** at reuse factor 5 (number given on Monday).
+**Budget:** II ≤ **5 cycles** at 200 MHz (one bunch crossing), latency ≤ **50 cycles** (250 ns), ≤ **1,000 DSPs**, LUTs ≤ **1.5 × the baseline design's synthesized LUTs** at reuse factor 5 (the baseline includes the anomaly score; the number is given before synthesis round 1).
 **Watch:** at 10⁻⁵, only 10–20 background events set the threshold, so small differences are noise: compare designs with several seeds.
-**Design rules:** any architecture hls4ml converts; your model outputs **the anomaly score itself** (computed inside the model, as on a real trigger FPGA); preprocessing happens outside the model.
+**Design rules:** any architecture hls4ml converts; your model outputs **the anomaly score itself** (computed inside the model, as on a real trigger FPGA; the baseline notebook shows how, with `common.compress.with_anomaly_score`); preprocessing happens outside the model.
 **Read:** Govorkova et al., *LHC physics dataset for unsupervised New Physics detection at 40 MHz*, Sci. Data (2022).
 
 ### Chit 3: Cleaning the sky in real time · **GPU-RT** 🌍

@@ -8,6 +8,8 @@ No Vivado/Vitis is needed for conversion or emulation. Synthesis (resources, lat
 
 The export always works on a clean copy of the model (`plain_copy`): a model that was moved between devices inside `torch.inference_mode()`
 (e.g. evaluated on a GPU) holds "inference tensors", which the ONNX exporter of recent PyTorch versions refuses. Your model itself is not changed.
+`prepare_onnx` then repairs two details of the exported file that the QONNX clean-up trips over (a tensor used twice by one operation, as in x * x,
+and a Linear layer without a bias). Both leave the computation unchanged.
 """
 import copy, os, io, contextlib, warnings
 import numpy as np
@@ -33,6 +35,49 @@ def plain_copy(model):
     return m.eval()
 
 
+def prepare_onnx(onnx_path):
+    """In place, before the QONNX clean-up, two repairs of the exported file (same computation, both exporters):
+      * when one operation uses the same tensor twice (e.g. x * x for a square), it gets a copy of the operation that produced that tensor:
+        the clean-up renames only the first of two identical inputs, which leaves the second pointing at a tensor that no longer exists;
+      * a Gemm (a Linear layer) without a bias gets a zero bias, which a later QONNX step expects."""
+    import onnx
+    from onnx import numpy_helper
+    m = onnx.load(onnx_path)
+    g = m.graph
+    changed = False
+    shapes = {t.name: [d.dim_value for d in t.type.tensor_type.shape.dim] for t in list(g.value_info) + list(g.output)}
+    inits = {t.name: t for t in g.initializer}
+    for node in g.node:
+        if node.op_type == "Gemm" and len(node.input) == 2:
+            out = shapes.get(node.output[0])
+            n_out = out[-1] if out and out[-1] else None
+            if n_out is None and node.input[1] in inits:
+                trans_b = any(a.name == "transB" and a.i == 1 for a in node.attribute)
+                n_out = inits[node.input[1]].dims[0 if trans_b else 1]
+            if n_out:
+                name = (node.name or "gemm") + "_zero_bias"
+                g.initializer.append(numpy_helper.from_array(np.zeros(n_out, np.float32), name))
+                node.input.append(name)
+                changed = True
+    producer = {o: i for i, n in enumerate(g.node) for o in n.output}
+    for node in list(g.node):
+        seen = set()
+        for k, t in enumerate(node.input):
+            if t and t in seen and t in producer:
+                src = g.node[producer[t]]
+                dup = onnx.helper.make_node(src.op_type, list(src.input), [t + f"_copy{k}"], name=(src.name or "node") + f"_copy{k}",
+                                            domain=src.domain)
+                dup.attribute.extend(src.attribute)
+                g.node.insert(producer[t] + 1, dup)
+                producer = {o: i for i, n in enumerate(g.node) for o in n.output}
+                node.input[k] = t + f"_copy{k}"
+                changed = True
+            seen.add(t)
+    if changed:
+        onnx.save(m, onnx_path)
+    return changed
+
+
 def to_hls(model, output_dir="hls_prj", in_features=16, reuse_factor=1, io_type="io_parallel",
            part="xcu250-figd2104-2L-e", backend="Vitis", default_precision="fixed<16,6>", compile=True, verbose=False,
            clock_period=5.0, project_name="myproject"):
@@ -49,6 +94,7 @@ def to_hls(model, output_dir="hls_prj", in_features=16, reuse_factor=1, io_type=
     os.makedirs(output_dir, exist_ok=True)
     onnx_path = os.path.join(output_dir, "model_qonnx.onnx")
     export_qonnx(plain_copy(model), torch.zeros(1, in_features), export_path=onnx_path)
+    prepare_onnx(onnx_path)
     m = cleanup_model(ModelWrapper(onnx_path))
     m = cleanup_model(m.transform(ConvertToChannelsLastAndClean()).transform(GemmToMatMul()))
     with (contextlib.nullcontext() if verbose else contextlib.redirect_stdout(io.StringIO())):
@@ -106,10 +152,15 @@ def layer_types(hls_model):
 
 
 def dense_summary(hls_model):
-    """Per Dense layer: MACs, zero weights (pruned or quantized to 0), the multipliers left to build, and the reuse factor.
+    """Per Dense layer (and per element-wise multiplication): MACs, zero weights (pruned or quantized to 0), the multipliers left to build, and the reuse factor.
     `mults_needed` = non-zero weights / RF is a first-order estimate of multiplier count. Synthesis decides DSP vs. LUT."""
     rows = []
     for L in hls_model.get_layers():
+        if L.class_name == "Merge" and str(L.get_attr("op")).lower() == "multiply":     # element-wise products (e.g. the square in an anomaly score)
+            n = int(np.prod(L.get_output_variable().shape))
+            rows.append(dict(layer=L.name, macs=n, zero_weights=0, nonzero=n, reuse_factor=1, mults_needed=n,
+                             weight_t="(no weights)", accum_t=str(L.get_output_variable().type.precision)))
+            continue
         if L.class_name != "Dense":
             continue
         n_in, n_out, rf = L.get_attr("n_in"), L.get_attr("n_out"), L.get_attr("reuse_factor")
