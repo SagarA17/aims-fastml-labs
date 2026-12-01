@@ -5,10 +5,32 @@ Two details are handled here for you, so the hls4ml emulation matches Brevitas B
   * `hls_predict` feeds hls4ml inputs that are already on the input quantizer's grid. A raw float input would first be cast to
     hls4ml's default type and then rounded again by the Quant layer (double rounding), changing a small fraction of results.
 No Vivado/Vitis is needed for conversion or emulation. Synthesis (resources, latency) is a separate step.
+
+The export always works on a clean copy of the model (`plain_copy`): a model that was moved between devices inside `torch.inference_mode()`
+(e.g. evaluated on a GPU) holds "inference tensors", which the ONNX exporter of recent PyTorch versions refuses. Your model itself is not changed.
 """
-import os, io, contextlib, warnings
+import copy, os, io, contextlib, warnings
 import numpy as np
 import torch
+
+
+def plain_copy(model):
+    """A copy of `model` (CPU, eval mode) in which every tensor is an ordinary tensor. Tensors created inside torch.inference_mode()
+    (for example by moving the model to the GPU and back during an evaluation) are cloned; the values are unchanged."""
+    def fix(t):
+        return t.clone() if isinstance(t, torch.Tensor) and t.is_inference() else t
+    with torch.no_grad():
+        m = copy.deepcopy(model).cpu()
+        for mod in m.modules():
+            for name, p in list(mod._parameters.items()):
+                if p is not None and p.is_inference():
+                    mod._parameters[name] = torch.nn.Parameter(p.clone(), requires_grad=p.requires_grad)
+            for name, b in list(mod._buffers.items()):
+                mod._buffers[name] = fix(b)
+            for name, v in list(vars(mod).items()):
+                if isinstance(v, torch.Tensor) and not isinstance(v, torch.nn.Parameter):
+                    setattr(mod, name, fix(v))
+    return m.eval()
 
 
 def to_hls(model, output_dir="hls_prj", in_features=16, reuse_factor=1, io_type="io_parallel",
@@ -26,7 +48,7 @@ def to_hls(model, output_dir="hls_prj", in_features=16, reuse_factor=1, io_type=
     model = model.eval()
     os.makedirs(output_dir, exist_ok=True)
     onnx_path = os.path.join(output_dir, "model_qonnx.onnx")
-    export_qonnx(model, torch.zeros(1, in_features), export_path=onnx_path)
+    export_qonnx(plain_copy(model), torch.zeros(1, in_features), export_path=onnx_path)
     m = cleanup_model(ModelWrapper(onnx_path))
     m = cleanup_model(m.transform(ConvertToChannelsLastAndClean()).transform(GemmToMatMul()))
     with (contextlib.nullcontext() if verbose else contextlib.redirect_stdout(io.StringIO())):

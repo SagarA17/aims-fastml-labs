@@ -159,7 +159,8 @@ def _export_onnx(model, example_input, path):
     from qonnx.transformation.gemm_to_matmul import GemmToMatMul
     from qonnx.transformation.channels_last import ConvertToChannelsLastAndClean
     from qonnx.transformation.general import GiveUniqueNodeNames, GiveReadableTensorNames
-    model = model.eval()
+    from common.hls import plain_copy
+    model = plain_copy(model)              # ordinary tensors only (see common/hls.py); the team's model is not changed
     x = torch.as_tensor(np.asarray(example_input[:1], dtype=np.float32))
     raw = path + ".raw.onnx"
     try:
