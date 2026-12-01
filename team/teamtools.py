@@ -29,7 +29,7 @@ ROOT = HERE.parent                                         # repo root: common/,
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from capstone.data.adc2021 import FPR, SIGNALS, efficiency_at_fpr  # noqa: E402
+from capstone.data.adc2021 import FPR, SIGNALS, efficiency_at_fpr
 
 DATA, MODELS, RESULTS, ZOO = HERE / "data" / "adc2021", HERE / "models", HERE / "results", HERE / "zoo"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -47,7 +47,7 @@ def load(split="train", max_items=None):
         from capstone.data.adc2021 import load as course_load
         return course_load(split, max_items)
     with np.load(path) as z:
-        X = z["X"][:max_items] if max_items else z["X"]
+        X = z["X"][:max_items].copy() if max_items else z["X"]      # copy: a slice would keep the whole split in memory
         y = None if split == "train" else (z["y"][:max_items] if max_items else z["y"]).astype(np.int64)
     return np.ascontiguousarray(X), y
 

@@ -28,7 +28,7 @@ Python environment: the course one (`env/environment.yml`: torch, brevitas, hls4
 | Notebook | Branch | Writes |
 |---|---|---|
 | `part0_baseline` | `part0-baseline` | `results/part0.csv`, `models/baseline-*` |
-| `part1_data` | `part1-data` | `results/part1.csv` |
+| `part1_data` | `part1-eda-topology` | `results/part1.csv`, `zoo/representations.py` |
 | `part2_budget` | `part2-budget` | the notebook only |
 | `part3_<name>` (copy of `part3_TEMPLATE`, one per candidate) | `part3-<name>` | `results/part3_<name>.csv`, `models/<name>-s*` |
 | `part4_fpga` | `part4-fpga` | `results/synthesis.csv` |
