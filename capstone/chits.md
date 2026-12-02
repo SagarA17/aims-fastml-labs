@@ -39,7 +39,8 @@ with an exact mask of the interference. **Task:** per-pixel interference segment
 so interference must be flagged as the data arrive, before they are averaged and the raw data discarded. With time steps of about 1 s, one 512-step waterfall covers ~8 minutes;
 if one GPU must keep up with all ~131,000 pairs, that is ~3.5 ms per waterfall, and the GPU has other work to do as well (calibration, averaging), so the budget is 2 ms.
 **Budget:** **batch 1** on Colab's T4, p99 latency ≤ **2 ms** per waterfall *including* the copies to and from the GPU, AUPRC ≥ **0.98**, GPU memory ≤ **1 GB**. No batching.
-**Baseline:** a small U-Net reaches AUPRC 0.99 at 4.5 ms p99, so it is accurate but too slow. A classical threshold flagger (provided) reaches AUPRC 0.45.
+**Baseline:** a small U-Net reaches AUPRC 0.99 at 4.5 ms p99, so it is accurate but too slow. A classical threshold flagger (provided) reaches AUPRC 0.59.
+(Numbers on the corrected split of 2 Dec: no interference pattern of the test set is seen in training. See the loader's docstring.)
 **Watch:** the waterfalls come in two groups whose brightness differs by 100–500×, so a design must work at both levels (see the baseline notebook).
 **Read:** Kerrigan et al., *Optimizing sparse RFI prediction using deep learning* (2019); Mesarcik et al., *Learning to detect RFI without seeing it* (2022).
 
