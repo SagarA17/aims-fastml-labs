@@ -51,6 +51,9 @@ class Representation:
     name = "representation"
 
     def __init__(self, parts=("raw",), pca=None, mean=None, comps=None, scale=None):
+        unknown = [p for p in parts if p != "raw" and p not in BLOCKS]
+        if unknown:
+            raise KeyError(f"unknown block(s) {unknown}: valid blocks are {sorted(BLOCKS) + ['raw']}")
         self.parts, self.pca = list(parts), pca
         self.mean = None if mean is None else np.asarray(mean, np.float32)
         self.comps = None if comps is None else np.asarray(comps, np.float32)
