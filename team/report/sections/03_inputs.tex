@@ -1,0 +1,36 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+% part1_data
+\section{Data and input representation}\label{sec:inputs}
+Each event has 57 inputs: $(p_T,\eta,\phi)$ for the missing transverse energy, 4 electrons, 4 muons and 10 jets~\cite{govorkova2022data}. Training uses background only;
+the four signals are used for evaluation. Designs are chosen on the validation split; the test split is scored once (\S\ref{sec:results}).
+Besides the raw inputs we built 24 engineered features (\texttt{topology/geofeat.py}): object counts and energies, geometry (invariant masses, $m_T$, angles, $\Delta R$),
+and topology (the $H_0$ minimum spanning tree in $\Delta R$, and a closed-form $H_1$ of the directions around the beam).
+
+Table~\ref{tab:inputs} shows the result of part~1. The same 8-bit autoencoder goes from $0.09\pct$ to $4.03\pct$ on \Afl{} when the power-of-two input scale is replaced by
+a per-feature scale. \ph{One or two sentences: what the per-feature scale does, and why the power-of-two scale hid the leptons.}
+Adding lepton counts or topology to the raw inputs did not improve \Afl. The 16 geometry and topology features alone (9 + 7) cost an eighth as much (100 multipliers) and give the best values on the three
+$\tau$/b signals, but \Afl{} varies from 0.35\pct{} to 2.60\pct{} across seeds.
+
+\begin{table*}[t]
+\centering\small
+\caption{Input representations on validation: TPR (\%) at FPR $10^{-5}$, mean\,$\pm$\,std over 3 seeds. Mults = multipliers at RF\,5 (the DSP estimate).
+All rows use the 8-bit 57--32--8--32--57 score AE and the same training; only the input changes, except geometry+topology (16 inputs, 16--12--4--12--16, 541 parameters)
+and ``lepton loss $\times2$'' (baseline input, lepton features weighted twice in the loss).}
+\label{tab:inputs}
+\begin{tabular}{@{}lrr cccc@{}}
+\toprule
+Input & Params & Mults & \Afl & \LQ & \hzero & \hpm \\
+\midrule
+Lepton count (no ML)               & --      & 0       & 0.84          & 0.059         & 0.133         & 0.089 \\
+Baseline: raw, power-of-2 scale    & 4{,}347 & 820     & 0.09$\pm$0.02 & 0.012$\pm$0.001 & 0.061$\pm$0.005 & 0.037$\pm$0.004 \\
+Baseline, lepton loss $\times2$    & 4{,}347 & 813     & 1.71$\pm$0.11 & 0.037$\pm$0.002 & 0.092$\pm$0.007 & 0.076$\pm$0.006 \\
+\rowcolor{accent!8}
+Raw, per-feature scale             & 4{,}347 & 814     & \textbf{4.03$\pm$0.51} & 0.061$\pm$0.009 & 0.090$\pm$0.008 & 0.064$\pm$0.003 \\
+Raw + lepton counts                & 4{,}875 & 915     & 3.54$\pm$0.49 & 0.051$\pm$0.008 & 0.087$\pm$0.013 & 0.059$\pm$0.010 \\
+Raw + topology                     & 4{,}809 & 895     & 3.24$\pm$0.22 & 0.049$\pm$0.004 & 0.079$\pm$0.001 & 0.052$\pm$0.003 \\
+Raw + counts + geometry + topology & 5{,}931 & 1{,}120 & 3.35$\pm$0.93 & 0.051$\pm$0.015 & 0.076$\pm$0.005 & 0.052$\pm$0.009 \\
+Geometry + topology                & 541     & 100     & 1.40$\pm$1.14 & 0.093$\pm$0.012 & 0.135$\pm$0.005 & 0.119$\pm$0.009 \\
+Counts + topology                  & 452     & 82      & 0.004$\pm$0.004 & 0.009$\pm$0.002 & 0.033$\pm$0.007 & 0.021$\pm$0.006 \\
+\bottomrule
+\end{tabular}
+\end{table*}

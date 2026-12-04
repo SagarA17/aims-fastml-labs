@@ -1,0 +1,16 @@
+% Owner: Pape. Only Pape edits this file (one owner per file = no merge conflicts).
+% part5_compression
+\section{Compression and the trade-off front}\label{sec:front}
+Figure~\ref{fig:front} places every design by its cost (multipliers at RF\,5) and its \Afl{} efficiency on validation. The QAT sweep (candidate C) lies on the front:
+4--6\pct{} on \Afl{} with 13\pct{} fewer multipliers than the baseline, and the quartic readout lifts the same trained model from 4.57 to 5.18\pct.
+The 16 engineered features reach $3.65\pm0.69\pct$ with 7$\times$ fewer multipliers, but computing them at 40\,MHz is not counted in that cost.
+\ph{Compression (part~5): what bit widths and pruning bought, and which point we chose.}
+
+\begin{figure}[t]
+\centering
+% Replace the box with: \includegraphics[width=\linewidth]{figures/front.pdf}
+\fbox{\parbox[c][0.48\linewidth][c]{0.94\linewidth}{\centering\color{gray}\small
+[Figure: TPR on \Afl{} at FPR $10^{-5}$ vs.\ multipliers at RF\,5 (or synthesized LUTs),\\ all designs $\times$ 3 seeds, with the 1{,}000-DSP line; \texttt{plot\_front()}]}}
+\caption{Trade-off front between efficiency and FPGA cost. \ph{One-line reading of the figure.}}
+\label{fig:front}
+\end{figure}

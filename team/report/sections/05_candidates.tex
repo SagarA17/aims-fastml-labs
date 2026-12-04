@@ -1,0 +1,31 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+% Shared frame: intro, table, candidate A. Candidates B and C live in sections/candidates/.
+\section{Candidate architectures}\label{sec:candidates}
+All candidates are trained in PyTorch with Brevitas quantization and exported through QONNX~\cite{qonnx} to hls4ml; the score is computed inside the model.
+Table~\ref{tab:candidates} gives the cost of each, counted before training, with our predicted fit.
+
+\begin{table*}[t]
+\centering\small
+\caption{Every candidate, counted before training (part~2 method). Multipliers at RF\,5 estimate the DSPs for weights above $\sim$10 bits; below that, multipliers move to LUTs.
+\emph{Fits?} is the prediction we made before synthesis.}
+\label{tab:candidates}
+\begin{tabular}{@{}llrrrrrrc@{}}
+\toprule
+Candidate & Layers & Bits & Params & MACs & Mults RF\,1 & Mults RF\,5 & Pred.\ LUT & Fits? \\
+\midrule
+Baseline AE            & 57--32--8--32--57             & 8         & 4{,}347   & 4{,}217   & 4{,}088   & 820       & \ph{\_\_} & \ph{\_\_} \\
+A. Score AE, raw input & 57--32--8--32--57             & 8         & 4{,}347   & 4{,}217   & 4{,}056   & 814       & \ph{\_\_} & \ph{\_\_} \\
+\inputrow{sections/candidates/vae_row}
+\inputrow{sections/candidates/qat_row}
+\inputrow{sections/candidates/final_row}
+\midrule
+Budget                 &                               &           &           &           &           & 1{,}000   & 292{,}199 &           \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{enumerate}[label=\textbf{\Alph*.}]
+\item \textbf{Score AE on raw inputs.} 57--32--8--32--57, 8 bit; the score is the weighted reconstruction error. 4{,}347 parameters, 814 multipliers at RF\,5. Predicted to fit: \ph{yes/no, why}.
+\input{sections/candidates/vae}
+\input{sections/candidates/qat}
+\end{enumerate}
+

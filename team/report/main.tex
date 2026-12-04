@@ -1,0 +1,27 @@
+% Capstone report, Chit 2 (anomaly trigger on an FPGA). HARD LIMIT: 3-4 pages.
+% Build: `make` (fails if the PDF is not 3 or 4 pages). Placeholders: \ph{...} (red);
+% `make check` lists any left. Set \finaltrue in preamble.tex to hide the red colour for submission.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\input{preamble}
+
+\title{\vspace{-12mm}\bfseries Finding the unexpected at 40\,MHz:\\ an unsupervised anomaly trigger that fits an L1 FPGA budget}
+\author{Waleed Alzamil \and Pape Malick Diop \and Manasseh Ibrahim \and Uriel-Darlin Azemfack-Himele\\[2pt]
+\small FPGA Team (Chit 2) $\cdot$ Edge ML for Science, AIMS South Africa}
+\date{\vspace{-4mm}\small December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_intro}      % Waleed
+\input{sections/02_budget}     % Uriel
+\input{sections/03_inputs}     % Waleed
+\input{sections/04_method}     % Waleed
+\input{sections/05_candidates} % Waleed (frame) + Pape, Manasseh (sections/candidates/)
+\input{sections/06_front}      % Pape
+\input{sections/07_synthesis}  % Manasseh
+\input{sections/08_results}    % Manasseh
+\input{sections/09_next}       % Waleed
+\input{references}
+
+\end{document}

@@ -1,0 +1,21 @@
+% Owner: Manasseh. Only Manasseh edits this file (one owner per file = no merge conflicts).
+% part6_final. Test is scored ONCE. Everyone checks the numbers.
+\section{Results on the test split}\label{sec:results}
+\begin{table}[t]
+\centering\small
+\caption{Test split, scored once: TPR (\%) at FPR $10^{-5}$, mean\,$\pm$\,std over 3 seeds; the final design on hls4ml emulation.}
+\label{tab:results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Design & \Afl & \LQ & \hzero & \hpm \\
+\midrule
+Lepton count            & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} \\
+Baseline AE             & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} \\
+\rowcolor{accent!8}
+Final: raw, quartic    & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} & \ph{\_\_} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:results} compares the final design with the two references on all four signals. On validation the final design reaches $5.18\pm0.09\pct$ on \Afl, $0.086$ on \LQ, $0.097$ on \hzero{} and $0.085$ on \hpm: above the lepton count
+(0.84, 0.059, 0.132, 0.089) on \Afl{} and \LQ, level on \hpm{} and below it on \hzero. It fits every limit of \S\ref{sec:budget}. \ph{Test: two sentences: \Afl{} against the 1\pct{} and 4--5\pct{} marks,
+whether the other three signals also beat the lepton count, and whether the design fits every limit of \S\ref{sec:budget}.}
