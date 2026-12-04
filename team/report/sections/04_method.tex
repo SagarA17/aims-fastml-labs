@@ -1,0 +1,19 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+% teamtools.py
+\section{One model that outputs the score}\label{sec:method}
+The chit requires the FPGA to output the anomaly score itself, so the autoencoder and its score form one network (\texttt{ScoreModel} in \texttt{teamtools.py}).
+For input $x$, quantized on entry to $x_q$, the model outputs
+\begin{equation}
+s(x) = \frac{1}{n}\sum_{i=1}^{n} w_i\,\bigl(x_{q,i}-\hat{x}_i\bigr)^2,\qquad w_i \propto \frac{1}{\operatorname{Var}(x_i)+10^{-4}},
+\end{equation}
+with $\hat{x}$ the reconstruction and the weights normalised to mean 1, so every input counts equally, as in the baseline.
+The square is computed as $d\cdot q(d)$ with a fixed 16-bit quantizer (range $\pm8$), and the weighted mean is a frozen 16-bit linear layer of $n$ multipliers,
+so the score exports to QONNX and hls4ml like the rest of the network. The final design reads the same errors with a \emph{quartic} head,
+\begin{equation}
+s_4(x) = \sum_{i=1}^{n} \bigl(w_i\,d_i^2\bigr)^2,\qquad d_i = x_{q,i}-\hat{x}_i,
+\end{equation}
+where $d_i^2$ is squared again through a second 16-bit quantizer (range $\pm6$), so one badly reconstructed object dominates instead of being averaged away (\texttt{QuarticScore}).
+Our no-ML reference, the \emph{lepton count}, scores an event by its number of electrons and muons, ties broken by their summed $p_T$. Training minimises the same weighted error against the \emph{float} input:
+with its own quantized input as the target the model learned to clip the input. We train with Adam (learning rate $3\times10^{-3}$, cosine schedule), batch 1{,}024, for 10 epochs
+on 500{,}000 of the 2\,M background training events (part~1), three seeds per design; the sweep of candidate~C used learning rates $10^{-3}$ and $3\times10^{-3}$. Efficiencies are computed on the full validation split: the threshold is set per model and seed at the $1-10^{-5}$ quantile of the background scores, so exactly 10 of the
+$10^{6}$ background events pass, and a design's efficiency moves by whole events; we therefore compare means and spreads over seeds, never single runs.

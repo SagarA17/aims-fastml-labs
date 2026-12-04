@@ -1,0 +1,24 @@
+% Owner: Manasseh. Only Manasseh edits this file (one owner per file = no merge conflicts).
+% part6_final. Test split not scored: validation numbers, labelled as such.
+\section{Results on validation}\label{sec:results}
+All numbers below are on validation, which we also used to choose the design, so they may be optimistic. On the test split (part~6) we scored the two references only: lepton count 0.829, 0.065, 0.145, 0.100\pct{} and the baseline AE
+$0.086\pm0.011$, $0.009\pm0.002$, $0.053\pm0.007$, $0.030\pm0.004\pct$ on \Afl, \LQ, \hzero, \hpm, close to their validation values; the final design was not scored on test.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Validation split: TPR (\%) at FPR $10^{-5}$; $\pm$ is the standard deviation over 3 seeds. QAT models are evaluated in PyTorch/Brevitas, not on hls4ml emulation.}
+\label{tab:results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Design & \Afl & \LQ & \hzero & \hpm \\
+\midrule
+Lepton count            & 0.84 & 0.059 & 0.133 & 0.089 \\
+Baseline AE             & 0.09 & 0.012 & 0.061 & 0.037 \\
+\rowcolor{accent!8}
+Final: raw, quartic     & 5.18$\pm$0.09 & 0.086 & 0.097 & 0.085 \\
+16 features, quartic    & 3.65$\pm$0.69 & 0.088 & 0.124 & 0.123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:results} compares the final design with the two references and the smaller model. On \Afl, the final design reaches $5.18\pm0.09\pct$, above the 1\pct{} mark of a good result and about six times the lepton count.
+It also beats the lepton count on \LQ, is close to it on \hpm{} (0.085 against 0.089) and is below it on \hzero{} (0.097 against 0.133). It beats the baseline autoencoder on all four signals and fits every limit of \S\ref{sec:budget}.

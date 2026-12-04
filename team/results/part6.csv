@@ -1,0 +1,5 @@
+time,name,part,split,seed,tpr_A4l,tpr_LQbtau,tpr_h0tautau,tpr_hpmtaunu,params,macs,nonzero_weights,mults_rf1,mults_rf5,notes
+2026-12-04 23:06,lepton-count,6,test,0,0.00829,0.000646,0.001447,0.001002,,,,,,
+2026-12-04 23:06,baseline-ae-8bit,6,test,0,0.00075,7e-05,0.00046,0.000247,4347,4217,4088,4088,820,
+2026-12-04 23:06,baseline-ae-8bit,6,test,1,0.000965,9.4e-05,0.000532,0.00031,4347,4217,4052,4052,812,
+2026-12-04 23:06,baseline-ae-8bit,6,test,2,0.000858,0.0001,0.000599,0.000334,4347,4217,4095,4095,820,

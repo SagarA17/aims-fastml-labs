@@ -1,0 +1,15 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+\section{Introduction}\label{sec:intro}
+The LHC produces 40 million bunch crossings per second, far more than can be stored. The Level-1 (L1) trigger, built from FPGAs, decides within a few
+microseconds which events to keep, and it keeps events that \emph{look like} known physics: high-$p_T$ leptons, jets or missing energy.
+New physics that does not fit these selections is lost before anyone can look at it. An \emph{anomaly-detection} trigger turns the question around:
+trained on background only, it keeps events that look \emph{unlike} the background, with no model of the signal~\cite{govorkova2022data,govorkova2022nmi}.
+
+An autoencoder is the usual choice: it learns to reconstruct background, and an event it reconstructs badly is anomalous. The difficulty is the budget.
+The model must accept a new event every bunch crossing and answer in a fraction of the L1 latency, using a share of one FPGA, and its quality is judged
+where a trigger operates: at a false-positive rate of $10^{-5}$, where a handful of background events set the threshold.
+
+This report follows the course's order. We turn the chit into numbers (\S\ref{sec:budget}), choose the input (\S\ref{sec:inputs}) and the scoring model (\S\ref{sec:method}),
+cost our candidates before training (\S\ref{sec:candidates}), map the trade-off between efficiency and cost (\S\ref{sec:front}), compare predicted and synthesized resources (\S\ref{sec:synthesis}),
+and report the final design on validation, with the references on test (\S\ref{sec:results}). \S\ref{sec:next} lists what did not work.
+Code, results and models are in our repository, \url{https://github.com/WaleedAlzamil80/anomaly-triggeraims-LHC-fastml-labs}, under \texttt{team/} (branch \texttt{team}).

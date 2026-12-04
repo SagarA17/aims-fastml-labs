@@ -1,0 +1,14 @@
+% Owner: Pape. Only Pape edits this file (one owner per file = no merge conflicts).
+% part5_compression
+\section{The trade-off front}\label{sec:front}
+Figure~\ref{fig:front} places every design by its cost (multipliers at RF\,5) and its \Afl{} efficiency on validation. The QAT sweep (candidate C) lies on the front:
+4--6\pct{} on \Afl{} with 13\pct{} fewer multipliers than the baseline, and the quartic readout lifts the same trained model from 4.57 to 5.18\pct.
+The 16 engineered features reach $3.65\pm0.69\pct$ with 7$\times$ fewer multipliers, but computing them at 40\,MHz is not counted in that cost.
+The VAE (488 multipliers, 2.43\pct, float32) is not plotted, and we ran no separate compression study (pruning, fewer bits).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/front.pdf}
+\caption{Trade-off front between efficiency and FPGA cost. Validation \Afl{} efficiency against multipliers at RF\,5; up and left is better. Circles: input study ($\pm1$ std, 3 seeds); squares: QAT sweeps (3-seed means); rings: the three synthesized designs.}
+\label{fig:front}
+\end{figure}
