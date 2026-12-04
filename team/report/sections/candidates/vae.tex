@@ -1,6 +1,8 @@
 % Owner: Pape. Only Pape edits this file (one owner per file = no merge conflicts).
 % part3_pape: candidate B. Starts with \item.
-\item \textbf{VAE with a latent score.} Encoder 57--32--16 with two heads $(\mu,\log\sigma^2)\in\mathbb{R}^3$~\cite{kingma2014}. Only the encoder is synthesized; the score is
+\item \textbf{VAE with a latent score.} Encoder 57--32--16 with two heads $(\mu,\log\sigma^2)\in\mathbb{R}^3$~\cite{kingma2014}. At inference, the encoder and its two latent heads compute the score
 $\tfrac12\sum_j(\mu_j^2+\sigma_j^2-1-\log\sigma_j^2)$, the KL divergence to the prior. Trained on 2\,M background events with $\beta=10^{-3}$ (float32, 3 seeds),
 the KL score reaches $2.43\pm0.81\pct$ on \Afl{} (validation), against 0.80\pct{} for the same VAE's reconstruction score and $0.97\pm0.54\pct$ when trained on 500\,k events.
-Exporting the encoder alone halves the parameters (4{,}975 to 2{,}486; 488 multipliers at RF\,5) with identical scores. The VAE stayed in float32 and was not sent to synthesis. \ph{Quantized result, if any.}
+The encoder-only export reduced the parameter count from 4{,}975
+to 2{,}486 and reproduced every float32 score on all 1{,}924{,}033
+validation events. We evaluated this candidate in float32 only.
