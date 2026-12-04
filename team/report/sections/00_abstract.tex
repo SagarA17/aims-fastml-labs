@@ -9,5 +9,5 @@ With the baseline 57--32--8--32--57 autoencoder unchanged, a per-feature input s
 $0.09\pm0.02\pct$ to $4.03\pm0.51\pct$ (3 seeds), at 814 multipliers at reuse factor 5.
 Our final design is a smaller QAT autoencoder (57--28--7--28--57, 705 multipliers) whose score sums the fourth powers of the weighted errors: $5.18\pm0.09\pct$ on \Afl{} (validation),
 synthesized at 26 cycles latency, II\,5, 177 DSPs and 163{,}010 LUTs (56\pct{} of the LUT limit), with timing met.
-\ph{Final design: TPR on test for all four signals.}
+It beats the lepton-count reference on \Afl{} and \LQ, is level on \hpm{} and below it on \hzero. All numbers are on validation, which also chose the design; the final design was not scored on the test split.
 \end{abstract}

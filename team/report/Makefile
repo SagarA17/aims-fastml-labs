@@ -4,6 +4,9 @@ MAX_PAGES := 4
 
 all: main.pdf pages
 
+# Always rebuild (two passes): a PDF made by a single `pdflatex main.tex` looks up to date but has [?] citations.
+.PHONY: main.pdf
+
 main.pdf: main.tex preamble.tex references.tex $(wildcard sections/*.tex sections/*/*.tex figures/*)
 	pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null
 	pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null

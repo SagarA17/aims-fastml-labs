@@ -2,7 +2,7 @@
 % part1_data
 \section{Data and input representation}\label{sec:inputs}
 Each event has 57 inputs: $(p_T,\eta,\phi)$ for the missing transverse energy, 4 electrons, 4 muons and 10 jets~\cite{govorkova2022data}. Training uses background only;
-the four signals are used for evaluation. Designs are chosen on the validation split; the test split is scored once (\S\ref{sec:results}).
+the four signals are used for evaluation. Designs are chosen and reported on the validation split; on the test split we scored only the references (\S\ref{sec:results}).
 Besides the raw inputs we built 24 engineered features (\texttt{topology/geofeat.py}): object counts and energies, geometry (invariant masses, $m_T$, angles, $\Delta R$),
 and topology (the $H_0$ minimum spanning tree in $\Delta R$, and a closed-form $H_1$ of the directions around the beam).
 

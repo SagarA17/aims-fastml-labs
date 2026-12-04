@@ -7,8 +7,9 @@
 \item \textbf{The mean of the 57 errors}, the usual autoencoder score, was the weakest of five readouts in all 6 sweep settings (Table~\ref{tab:readouts}).
 \item \textbf{A VAE on topology features only} reached at most 0.08\pct{} on \Afl{} (500\,k events, one seed).
 \end{itemize}
-\noindent\textbf{Next.} \ph{AI-off: confirm or replace.} (i)~A better readout rather than a bigger network: the readout changes \Afl{} by up to 2.9 points with no retraining, so a learned readout is the next step.
+\noindent\textbf{Next.} (i)~A better readout rather than a bigger network: the readout changes \Afl{} by up to 2.9 points with no retraining, so a learned readout is the next step.
 (ii)~Spend the leftover budget: the final design leaves 44\pct{} of the LUTs and 24 of 50 cycles unused, for fewer bits, pruning or a wider network.
-(iii)~The $H_1$ lifetime as an input: the one topology feature that does not just follow the object count; not yet tested alone.
+(iii)~The $H_1$ lifetime as an input: the one topology feature that does not just follow the object count ($\rho=0.27$, against 0.87 and 0.97 for the $H_0$ length and the cluster count); not yet tested alone.
+(iv)~A closer study of the geometry and topology model: its spread over more seeds, and the FPGA cost of computing its 16 features, which its 34{,}229 LUTs do not include.
 
-\paragraph{Use of AI.} Following the course rules, AI tools were used for code only; the model choices, the budget numbers and the analysis are our own. 
+\paragraph{Use of AI.} AI tools were used for code and for drafting this report and the slides from our recorded results; the model choices, the budget numbers by hand and the analysis are our own.

@@ -12,7 +12,7 @@ The 16-feature model needs only 34{,}229 LUTs, 4.8$\times$ fewer, but this count
 
 \textbf{Prediction against synthesis.} Our predicted DSPs were the multipliers at RF\,5 from our counting tool; LUTs were not predicted.
 The DSP predictions were far too high (705 predicted against 81 and 177; 100 against 60). The cause is the same as for the baseline: at 8 bit, hls4ml builds the multipliers from LUTs, and only the 16-bit score layers use DSPs.
-The latency of the 16-feature model (27 predicted, 25 synthesized) is within 10\pct. No emulation comparison is reported here.
+The latency of the 16-feature model (27 predicted, 25 synthesized) is within 10\pct. For the raw model the rule $\lceil n_\text{out}/5\rceil+3$ per dense layer gives 42 cycles against 24 and 26 synthesized: it omits HLS scheduling, and synthesis is authoritative. No emulation comparison is reported here.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -25,11 +25,11 @@ The latency of the 16-feature model (27 predicted, 25 synthesized) is within 10\
 Submitted file & P & S & P & S & LUT & FF & (ns) \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Round 1 (mean readout)}} \\
-sweep1 raw s2          & --  & 24 & 705 & 81  & 163{,}087 & --        & 4.08 \\
+sweep1 raw s2          & 42  & 24 & 705 & 81  & 163{,}087 & --        & 4.08 \\
 \multicolumn{8}{@{}l}{\emph{Round 2 (all exported with the quartic head)}} \\
-s1\_per\_object        & --  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
-s1\_quartic            & --  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
-s2\_max                & --  & 26 & 705 & 177 & 163{,}010 & 36{,}909  & 4.21 \\
+s1\_per\_object        & 42  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
+s1\_quartic            & 42  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
+s2\_max                & 42  & 26 & 705 & 177 & 163{,}010 & 36{,}909  & 4.21 \\
 16 feat. s11\_quartic  & 27  & 25 & 100 & 60  & 34{,}229  & 10{,}787  & 3.95 \\
 16 feat. s11\_top5     & 27  & 25 & 100 & 60  & 34{,}229  & 10{,}787  & 3.95 \\
 \midrule

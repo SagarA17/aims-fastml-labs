@@ -15,14 +15,5 @@ s_4(x) = \sum_{i=1}^{n} \bigl(w_i\,d_i^2\bigr)^2,\qquad d_i = x_{q,i}-\hat{x}_i,
 where $d_i^2$ is squared again through a second 16-bit quantizer (range $\pm6$), so one badly reconstructed object dominates instead of being averaged away (\texttt{QuarticScore}).
 Our no-ML reference, the \emph{lepton count}, scores an event by its number of electrons and muons, ties broken by their summed $p_T$. Training minimises the same weighted error against the \emph{float} input:
 with its own quantized input as the target the model learned to clip the input. We train with Adam (learning rate $3\times10^{-3}$, cosine schedule), batch 1{,}024, for 10 epochs
-on 500{,}000 of the 2\,M background training events (part~1), three seeds per design; the sweep of candidate~C used learning rates $10^{-3}$ and $3\times10^{-3}$. Efficiencies are computed on the full validation split, since the $10^{-5}$ threshold needs all the background.
-\ph{Figure~\ref{fig:scores}: one sentence on how background and signal scores separate.}
-
-\begin{figure}[t]
-\centering
-% Replace the box with: \includegraphics[width=\linewidth]{figures/scores.pdf}
-\fbox{\parbox[c][0.42\linewidth][c]{0.94\linewidth}{\centering\color{gray}\small
-[Figure: score distributions (log scale) of background and the four signals\\ for the chosen design, with the FPR $10^{-5}$ threshold marked]}}
-\caption{Anomaly score on validation for \ph{design}. The vertical line is the threshold that keeps 1 background event in $10^{5}$.}
-\label{fig:scores}
-\end{figure}
+on 500{,}000 of the 2\,M background training events (part~1), three seeds per design; the sweep of candidate~C used learning rates $10^{-3}$ and $3\times10^{-3}$. Efficiencies are computed on the full validation split: the threshold is set per model and seed at the $1-10^{-5}$ quantile of the background scores, so exactly 10 of the
+$10^{6}$ background events pass, and a design's efficiency moves by whole events; we therefore compare means and spreads over seeds, never single runs.

@@ -450,7 +450,7 @@ def save_model(model, name, builder, kwargs, prep=None, owner="", metrics=None, 
     torch.save(model.state_dict(), d / "weights.pt")
     meta = dict(name=name, builder=builder, kwargs=kwargs, prep=prep.to_dict() if prep is not None else None, owner=owner, notes=notes,
                 metrics={k: float(v) for k, v in (metrics or {}).items()}, saved=time.strftime("%Y-%m-%d %H:%M"))
-    (d / "model.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str))
+    (d / "model.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     print(f"saved team/models/{name} ({(d / 'weights.pt').stat().st_size / 1e3:.0f} kB)")
 
 
@@ -699,7 +699,7 @@ def sweep(parts_list=(("raw",), ("raw", "geo"), ("raw", "counts")),
 def load_model(name):
     """Rebuild a shared model, in eval mode. model.prep = its preprocessing (if saved), model.meta = its model.json."""
     _import_zoo()
-    meta = json.loads((MODELS / name / "model.json").read_text())
+    meta = json.loads((MODELS / name / "model.json").read_text(encoding="utf-8"))
     if meta["builder"] not in BUILDERS:
         raise KeyError(f"unknown builder '{meta['builder']}': add it to team/zoo/")
     model = BUILDERS[meta["builder"]](**meta["kwargs"])
@@ -712,7 +712,7 @@ def load_model(name):
 
 def list_models():
     import pandas as pd
-    rows = [json.loads(p.read_text()) for p in sorted(MODELS.glob("*/model.json"))]
+    rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(MODELS.glob("*/model.json"))]
     return pd.DataFrame([{**{k: r.get(k) for k in ("name", "owner", "builder", "saved")}, **r.get("metrics", {})} for r in rows])
 
 

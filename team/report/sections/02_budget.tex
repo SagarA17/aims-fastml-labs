@@ -1,17 +1,17 @@
 % Owner: Uriel. Only Uriel edits this file (one owner per file = no merge conflicts).
 % part2_budget. AI-off: derive every number yourselves.
 \section{The budget}\label{sec:budget}
-At the LHC, bunches cross every 25\,ns (40\,MHz). An FPGA at 200\,MHz therefore has 5 clock cycles per event, so the design must accept a new input every 5 cycles (II\,$\le$\,5),
-and the full decision must arrive within 50 cycles (250\,ns). The chit adds two resource limits: at most 1{,}000 DSPs and at most $1.5\times$ the LUTs of the baseline design at reuse factor (RF) 5,
-that is $1.5\times194{,}799=292{,}199$ LUTs. With RF\,=\,5 each multiplier is reused five times per event, so a dense network with $M$ non-zero weights needs about $M/5$ multipliers.
-Below roughly 10 bits, hls4ml~\cite{duarte2018,fahim2021} maps multipliers to LUTs rather than DSPs, which is the main lever between the two resource limits.
+At the LHC, a new bunch crossing arrives every 25\,ns (40\,MHz). At 200\,MHz, that is 5 clock cycles, so the design must accept a new input at least every 25\,ns (II\,$\le$\,5).
+The score must be ready within 50 cycles (250\,ns). The chit also limits the design to 1{,}000 DSPs and $1.5\times$ the baseline LUT count at reuse factor (RF) 5:
+$1.5\times194{,}799=292{,}199$ LUTs. As a first-order estimate, RF\,=\,5 gives about $M/5$ parallel multipliers for $M$ dense weight MACs;
+this is an estimate of multipliers, not a DSP count. Low-precision multipliers may map to LUT logic rather than DSP blocks, but the exact allocation depends on synthesis~\cite{duarte2018,fahim2021}.
 
 The metric is the true-positive rate at FPR $10^{-5}$, for \Afl{} (the headline signal), \LQ, \hzero{} and \hpm. Above 1\pct{} on \Afl{} is a good result; the state of the art is 4--5\pct~\cite{govorkova2022nmi}.
-At this FPR only 10--20 background events lie above the threshold, so every design is trained with three seeds and reported as mean\,$\pm$\,std.
+At this FPR only 10 of the $10^6$ validation background events lie above the threshold, so every design is trained with three seeds and reported as mean\,$\pm$\,std.
 
 \begin{table}[t]
 \centering\small
-\caption{Baseline cost, counted before synthesis. \emph{Predicted} is our hand estimate (part~2; LUTs were not estimated); \emph{synthesized} is the instructor's C-synthesis.}
+\caption{Baseline cost. \emph{Counted} is the software estimate; \emph{predicted} is our hand estimate (part~2; LUTs were not estimated); \emph{synthesized} is the instructor's C-synthesis.}
 \label{tab:budget}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -20,14 +20,15 @@ Baseline AE (8 bit)           & Counted & Predicted & Budget \\
 Parameters                    & 4{,}347 &           &        \\
 MACs per event                & 4{,}217 &           &        \\
 Multipliers, RF\,1            & 4{,}088 &           &        \\
-Multipliers, RF\,5 (DSPs)     & 820     & 832       & 1{,}000 \\
+Multipliers, RF\,5            & 820     & 832       &           \\
 LUTs                          &         & --        & 292{,}199 \\
 Latency (cycles)              &         & $\approx$40 & 50 \\
 II (cycles)                   &         & 5         & 5 \\
 \midrule
-Synthesized: DSP / LUT / lat. & \multicolumn{3}{r}{69 / 194{,}799 / 24} \\
+Synth. DSP/LUT/lat./II         & \multicolumn{3}{r}{69 / 194{,}799 / 24 / 5} \\
 \bottomrule
 \end{tabular}
 \end{table}
-Two predictions missed by more than 30\pct{} (Table~\ref{tab:budget}). DSPs: 832 predicted (4{,}160 weight MACs $/$ 5), 69 synthesized, because at 8 bits hls4ml builds the multipliers from LUTs;
-for our 8-bit designs the LUT limit, not the DSP limit, binds. Latency: about 40 predicted, 24 synthesized; \ph{reason}.
+The RF\,5 hand estimate, $4{,}160/5\approx832$ multipliers for the four autoencoder layers, is not a DSP prediction; the counted 820 uses the quantized model's non-zero weights.
+Synthesis gives 69 DSPs (6.9\pct{} of the budget), 194{,}799 LUTs (66.7\pct), 24 cycles (48\pct) and II\,5: the design fits, and LUTs are the tighter budget, consistent with low-precision multipliers mapped partly to LUT logic.
+The hand latency of about 40 cycles uses a per-layer rule of thumb that does not model HLS scheduling; the synthesized value is authoritative.
