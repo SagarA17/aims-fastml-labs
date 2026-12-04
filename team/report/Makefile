@@ -2,20 +2,20 @@
 MIN_PAGES := 3
 MAX_PAGES := 4
 
-all: main.pdf pages
+all: trigger-team.pdf pages
 
-# Always rebuild (two passes): a PDF made by a single `pdflatex main.tex` looks up to date but has [?] citations.
-.PHONY: main.pdf
+# Always rebuild (two passes): a PDF made by a single `pdflatex trigger-team.tex` looks up to date but has [?] citations.
+.PHONY: trigger-team.pdf
 
-main.pdf: main.tex preamble.tex references.tex $(wildcard sections/*.tex sections/*/*.tex figures/*)
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null
+trigger-team.pdf: trigger-team.tex preamble.tex references.tex $(wildcard sections/*.tex sections/*/*.tex figures/*)
+	pdflatex -interaction=nonstopmode -halt-on-error trigger-team.tex >/dev/null
+	pdflatex -interaction=nonstopmode -halt-on-error trigger-team.tex >/dev/null
 
-pages: main.pdf
-	@n=$$(pdfinfo main.pdf | awk '/^Pages:/{print $$2}'); \
+pages: trigger-team.pdf
+	@n=$$(pdfinfo trigger-team.pdf | awk '/^Pages:/{print $$2}'); \
 	if [ $$n -lt $(MIN_PAGES) ] || [ $$n -gt $(MAX_PAGES) ]; then \
-	  echo "FAIL: main.pdf has $$n pages (must be $(MIN_PAGES)-$(MAX_PAGES))"; exit 1; \
-	else echo "OK: main.pdf has $$n pages"; fi
+	  echo "FAIL: trigger-team.pdf has $$n pages (must be $(MIN_PAGES)-$(MAX_PAGES))"; exit 1; \
+	else echo "OK: trigger-team.pdf has $$n pages"; fi
 
 # List placeholders still to fill
 check:

@@ -1,6 +1,6 @@
 # report
 
-The capstone report in LaTeX. **Hard limit: 3–4 pages.** `make` builds `main.pdf` and fails if it is not 3 or 4 pages.
+The capstone report in LaTeX. **Hard limit: 3–4 pages.** `make` builds `trigger-team.pdf` and fails if it is not 3 or 4 pages.
 
 ```bash
 make          # build + page check
@@ -10,7 +10,7 @@ make clean
 
 ## One file per owner: no merge conflicts
 
-Edit **only your own files**. `main.tex` just includes them in order; nobody needs to touch it.
+Edit **only your own files**. `trigger-team.tex` just includes them in order; nobody needs to touch it.
 
 | File | Owner | Content |
 |---|---|---|
@@ -28,7 +28,7 @@ Edit **only your own files**. `main.tex` just includes them in order; nobody nee
 | `sections/08_results.tex` | **Manasseh** | 8 Test results + table (everyone checks) |
 | `sections/09_next.tex` | Waleed | 9 What didn't work, next steps, use of AI |
 | `references.tex` | anyone | add a `\bibitem`; a clash here is a one-line fix |
-| `preamble.tex`, `main.tex`, `Makefile` | Waleed | layout and macros: ask before changing |
+| `preamble.tex`, `trigger-team.tex`, `Makefile` | Waleed | layout and macros: ask before changing |
 
 A `*_row.tex` file holds exactly **one table row** ending in `\\`: no `\midrule`, no blank lines.
 It is included with `\inputrow{...}`, not `\input`, because `\input` breaks inside a table.
