@@ -1,25 +1,54 @@
 % Owner: Manasseh. Only Manasseh edits this file (one owner per file = no merge conflicts).
 % candidate C (QAT sweep). Starts with \item.
-\item \textbf{QAT sweep.} A smaller 57--28--7--28--57 score AE, 8 bit, trained with quantization in the loop. We swept 3 inputs $\times$ 2 learning rates ($10^{-3}$, $3\times10^{-3}$)
-$\times$ 5 readouts, i.e.\ ways to turn the 57 per-input errors into one score: mean, max, mean of the top 5, quartic (mean of the squared errors) and per object (mean divided by the number of objects); 30 designs, 3 seeds each.
-Cost: 3{,}762 parameters, 705 multipliers at RF\,5, 13\pct{} fewer than the baseline. With raw input and learning rate $10^{-3}$ (Table~\ref{tab:readouts}) the readout alone moves \Afl{} by up to 1.4 points (2.9 across all 6 settings),
-with no retraining, and the mean was the weakest readout in all 6 input/learning-rate settings. Only the mean and quartic readouts exist inside an exported model; max, top~5 and per object were scored offline only. The design \texttt{sweep1\_raw\_lr0\_001\_s2} was sent to synthesis with the mean readout in round~1 (seed 2: 5.05\pct)
-and with the quartic readout in round~2 (5.29\pct), together with a 16--12--4--12--16 model on the 16 geometry and topology features (quartic, $3.65\pm0.69\pct$, 100 multipliers). We chose on seed stability and a balanced yield over the four signals rather than the peak \Afl: among the readouts that run on the chip, quartic is the most stable ($\pm0.09$)
-and the best on \Afl; per object (6.00\pct) is higher but exists only offline.
+\item \textbf{QAT sweep.} Score autoencoders trained with 8-bit quantization in the loop (QAT).
+\emph{Structure:} input $\to$ 8-bit quantizer $\to$ encoder 57--28--7 (ReLU) $\to$ decoder 7--28--57 $\to$ error against the quantized input, held in 16 bit $\to$ score head $\to$ one score (Figure~\ref{fig:arch}).
+The 16-feature variant (geometry and topology) has the shape 16--12--4--12--16.
+The main model has 3{,}762 parameters and 705 multipliers at RF\,5, 14\pct{} fewer than the baseline; the small one has 541 and 100.
+Training minimises the inverse-variance weighted MSE against the float input with Adam and a cosine schedule.
+
+\emph{Sweeps:} in total 48 models were trained and scored 228 times, covering 76 combinations of input, learning rate and readout.
+A \emph{readout} turns the per-input errors into one score: mean, max, mean of the top 5, quartic (sum of the squared errors) or per object (mean divided by the number of objects).
+The first sweep had 3 inputs $\times$ 2 learning rates ($10^{-3}$, $3\times10^{-3}$) $\times$ 5 readouts: 30 designs, 3 seeds each.
+With raw input and learning rate $10^{-3}$ (Table~\ref{tab:top5}), changing only the readout moves \Afl{} by up to 1.4 points, with no retraining (2.9 points across all 6 settings).
+The mean was the weakest readout in all 6 settings. Only the mean and quartic readouts exist inside an exported model; max, top~5 and per object were scored offline.
+
+\emph{Top 5} (Table~\ref{tab:top5}, Figures~\ref{fig:sel} and~\ref{fig:top5}): ranked by selection score minus one standard deviation. The selection score is the geometric mean, over the four signals, of the TPR divided by the lepton-count TPR.
+We chose on seed stability and a balanced yield over the four signals, not on the peak \Afl. Among the readouts that run on the chip, with raw input, quartic is the most stable ($\pm0.09$) and the best on \Afl;
+per object (6.00\pct) is higher but exists only offline.
+\begin{figure}[t]
+\centering
+\includegraphics[height=55mm]{figures/qat_arch.png}
+\caption{The QAT score autoencoder (57-input version).}
+\label{fig:arch}
+\end{figure}
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{4pt}
-\caption{Candidate C, raw input, learning rate $10^{-3}$: the same trained model with five readouts; R1/R2 chip = synthesized in round 1/2, the rest offline only. Validation TPR (\%) at FPR $10^{-5}$, 3 seeds.}
-\label{tab:readouts}
-\begin{tabular}{@{}lcccc@{}}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Top 5 QAT designs on validation (3 seeds), with the mean readout for reference. Last column: the readout in the synthesized circuit.}
+\label{tab:top5}\label{tab:readouts}
+\begin{tabular}{@{}lllccc@{}}
 \toprule
-Readout & \Afl & \LQ & \hzero & \hpm \\
+ & Input & Readout & \Afl{} (\%) & Sel. score & On FPGA \\
 \midrule
-mean (R1 chip) & 4.57$\pm$0.41 & 0.071 & 0.084 & 0.066 \\
-top 5          & 5.03$\pm$0.36 & 0.078 & 0.088 & 0.072 \\
-quartic (R2 chip) & 5.18$\pm$0.09 & 0.086 & 0.097 & 0.085 \\
-max            & 5.23$\pm$0.04 & 0.091 & 0.104 & 0.093 \\
-per object     & 6.00$\pm$0.25 & 0.085 & 0.097 & 0.087 \\
+D1 & raw & max        & 5.23$\pm$0.04 & 1.68$\pm$0.02 & quartic \\
+D2 & 16 feat. & top 5   & 4.27$\pm$0.60 & 1.81$\pm$0.19 & quartic \\
+D3 & 16 feat. & quartic & 3.65$\pm$0.69 & 1.70$\pm$0.11 & quartic \\
+D4 & raw & quartic    & 5.18$\pm$0.09 & 1.59$\pm$0.05 & quartic \\
+D5 & raw & per object & 6.00$\pm$0.25 & 1.65$\pm$0.12 & quartic \\
+\midrule
+Ref. & raw & mean     & 4.57$\pm$0.41 & 1.32 & mean (R1) \\
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/qat_sel.png}
+\caption{Selection score of the top 5 and the two references.}
+\label{fig:sel}
+\end{figure}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/qat_tpr.png}
+\caption{Validation TPR at FPR $10^{-5}$ for each signal: the top 5 and the two references (hatched).}
+\label{fig:top5}
+\end{figure*}

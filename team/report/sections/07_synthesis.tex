@@ -1,31 +1,39 @@
 % Owner: Manasseh. Only Manasseh edits this file (one owner per file = no merge conflicts).
 % part4_fpga
 \section{Prediction against synthesis}\label{sec:synthesis}
-For each submitted design we wrote down the predicted latency, II, DSPs and LUTs before synthesis (Table~\ref{tab:synth}). Round~1 (2~December): \texttt{sweep1\_raw\_lr0\_001\_s2}, a QAT model.
-Round~2 (3~December): the same model with the quartic readout, and the 16-feature model; all round-2 files were exported with the quartic head. Round~1 meets every limit: 24 cycles (120\,ns), II\,5, an estimated clock of 4.08\,ns (timing met), 81 DSPs and 163{,}087 LUTs, which is 56\pct{} of the LUT limit and 16\pct{} fewer LUTs than the baseline.
-As for the baseline, the 8-bit multipliers became LUT logic: 81 DSPs for 705 multipliers. The quartic head costs 96 more DSPs and 2 more cycles but no more LUTs: its second squaring is 16 bit, which we read as DSP multipliers.
-The 16-feature model needs 34{,}229 LUTs, 4.8$\times$ fewer, for the network alone. The hls4ml emulation matches PyTorch to within \ph{\_\_}. Predicted DSPs are the multipliers at RF\,5 from our counting tool; LUTs were not predicted. The DSP misses (705 predicted, 81 and 177 synthesized; 100 and 60 for the 16-feature model)
-have the baseline's cause: at 8 bits hls4ml maps the network's multipliers to LUTs, and only the 16-bit score layers use DSPs. The 16-feature latency (27 predicted, 25 synthesized) is within 10\pct. \ph{Latency predictions for R1/R2.}
+Table~\ref{tab:synth} compares our predictions with C synthesis (Vitis HLS, \texttt{xcu250}, RF\,5, 5\,ns clock). We submitted two rounds.
+Round~1 (2~December) was \texttt{sweep1\_raw\_lr0\_001\_s2} with the mean readout. Round~2 (3~December) was the same model with the quartic readout, and the 16-feature model; all round-2 files were exported with the quartic head.
+
+\textbf{All designs fit.} Every design has II\,5, uses no block RAM and meets timing (estimated clock 4.08\,ns in round~1, 4.21\,ns for the raw quartic model, 3.95\,ns for the 16-feature model).
+Round~1 takes 24 cycles (120\,ns), 81 DSPs and 163{,}087 LUTs: 56\pct{} of the LUT limit and 16\pct{} fewer LUTs than the baseline.
+The quartic head adds 96 DSPs and 2 cycles but no LUTs; its second squaring is 16 bit, which we read as DSP multipliers.
+A second seed of the quartic model gave the same latency and DSPs, with 164{,}598 LUTs.
+The 16-feature model needs only 34{,}229 LUTs, 4.8$\times$ fewer, but this counts the network alone, not the computation of the features.
+
+\textbf{Prediction against synthesis.} Our predicted DSPs were the multipliers at RF\,5 from our counting tool; LUTs were not predicted.
+The DSP predictions were far too high (705 predicted against 81 and 177; 100 against 60). The cause is the same as for the baseline: at 8 bit, hls4ml builds the multipliers from LUTs, and only the 16-bit score layers use DSPs.
+The latency of the 16-feature model (27 predicted, 25 synthesized) is within 10\pct. No emulation comparison is reported here.
 
 \begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\caption{Predicted (P) and synthesized (S) cost of the submitted designs. Latency and II in cycles at 200\,MHz.}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Synthesis of the submitted designs. P: predicted, S: synthesized, --: no value. Latency in cycles at 200\,MHz; II is 5 and BRAM 0 for all.}
 \label{tab:synth}
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}lccccrrc@{}}
 \toprule
-Design & & Latency & II & DSP & LUT \\
+ & \multicolumn{2}{c}{Latency} & \multicolumn{2}{c}{DSP} & & & Clock \\
+Submitted file & P & S & P & S & LUT & FF & (ns) \\
 \midrule
-\multirow{2}{*}{R1: sweep1 (QAT)} & P & \ph{\_\_} & 5 & 705 & -- \\
-                                  & S & 24 & 5 & 81 & 163{,}087 \\
+\multicolumn{8}{@{}l}{\emph{Round 1 (mean readout)}} \\
+sweep1 raw s2          & --  & 24 & 705 & 81  & 163{,}087 & --        & 4.08 \\
+\multicolumn{8}{@{}l}{\emph{Round 2 (all exported with the quartic head)}} \\
+s1\_per\_object        & --  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
+s1\_quartic            & --  & 26 & 705 & 177 & 164{,}598 & 39{,}398  & 4.21 \\
+s2\_max                & --  & 26 & 705 & 177 & 163{,}010 & 36{,}909  & 4.21 \\
+16 feat. s11\_quartic  & 27  & 25 & 100 & 60  & 34{,}229  & 10{,}787  & 3.95 \\
+16 feat. s11\_top5     & 27  & 25 & 100 & 60  & 34{,}229  & 10{,}787  & 3.95 \\
 \midrule
-\multirow{2}{*}{R2: quartic}      & P & \ph{\_\_} & 5 & 705 & -- \\
-                                  & S & 26 & 5 & 177 & 163{,}010 \\
-\midrule
-\multirow{2}{*}{R2: 16 features}  & P & 27 & 5 & 100 & -- \\
-                                  & S & 25 & 5 & 60  & 34{,}229 \\
-\midrule
-Budget & & 50 & 5 & 1{,}000 & 292{,}199 \\
+Budget                 & \multicolumn{2}{c}{50} & \multicolumn{2}{c}{1{,}000} & 292{,}199 & -- & 5.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
