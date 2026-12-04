@@ -1,0 +1,39 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+% Packages, layout and macros. Ask before changing: it moves every page.
+\usepackage[a4paper,margin=17mm,columnsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                % Times text + math: dense and readable
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[compact,small]{titlesec}
+\usepackage{enumitem}
+\setlist{noitemsep,topsep=2pt,leftmargin=*}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+% --- identity (same accent as the slides) ---------------------------------
+\definecolor{accent}{HTML}{861910}
+\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{6pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt plus 1pt}{2pt}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt plus 2pt}
+
+% --- placeholders ----------------------------------------------------------
+\newif\iffinal \finalfalse            % \finaltrue for submission
+\newcommand{\ph}[1]{\iffinal#1\else{\color{red}[#1]}\fi}
+
+% --- notation --------------------------------------------------------------
+\newcommand{\Afl}{A$\to$4$\ell$}
+\newcommand{\LQ}{LQ$\to$b$\tau$}
+\newcommand{\hzero}{h$^0\!\to\!\tau\tau$}
+\newcommand{\hpm}{h$^\pm\!\to\!\tau\nu$}
+\newcommand{\pct}{\,\%}
+
+% Table rows kept in their own files (one owner each): \inputrow{path} without .tex.
+% Uses TeX's primitive \input, which works inside a tabular before \midrule.
+\makeatletter\newcommand{\inputrow}[1]{\@@input #1.tex }\makeatother

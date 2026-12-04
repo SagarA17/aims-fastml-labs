@@ -1,0 +1,13 @@
+% Owner: Waleed. Only Waleed edits this file (one owner per file = no merge conflicts).
+% Others: send your one-line result to Waleed.
+\begin{abstract}
+\noindent
+We build an anomaly-detection trigger for LHC collisions on the ADC2021 dataset~\cite{govorkova2022data} and fit it to a Level-1 FPGA budget:
+an initiation interval (II) of at most 5 cycles at 200\,MHz, a latency of at most 50 cycles, at most 1{,}000 DSPs, and at most 1.5 times the baseline's LUTs.
+The model computes the anomaly score itself, and we report signal efficiency (TPR) at a false-positive rate of $10^{-5}$ on all four signals.
+With the baseline 57--32--8--32--57 autoencoder unchanged, a per-feature input scaling raises the \Afl{} efficiency on validation from
+$0.09\pm0.02\pct$ to $4.03\pm0.51\pct$ (3 seeds), at 814 multipliers at reuse factor 5.
+Our final design is a smaller QAT autoencoder (57--28--7--28--57, 705 multipliers) whose score sums the fourth powers of the weighted errors: $5.18\pm0.09\pct$ on \Afl{} (validation),
+synthesized at 26 cycles latency, II\,5, 177 DSPs and 163{,}010 LUTs (56\pct{} of the LUT limit), with timing met.
+\ph{Final design: TPR on test for all four signals.}
+\end{abstract}

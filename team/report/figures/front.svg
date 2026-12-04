@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1056" height="614" font-family="Public Sans, Arial, sans-serif" aria-label="Trade-off front on validation: A to 4 lepton efficiency at FPR 1e-5 against multipliers at reuse factor 5. The QAT sweep reaches 4 to 6 percent at 700 to 800 multipliers; the round-2 design (quartic readout) 5.18 percent at 705; a 16-feature model 3.65 percent at 100 multipliers; the baseline autoencoder 0.09 percent at 820. Synthesized designs are circled.">
+<rect width="1100" height="640" fill="#FFFFFF"/>
+<line x1="96" x2="1060" y1="556.0" y2="556.0" stroke="#E4DDD8"/>
+<text x="82" y="564.0" font-size="22" fill="#6A6466" text-anchor="end">0</text>
+<line x1="96" x2="1060" y1="480.0" y2="480.0" stroke="#E4DDD8"/>
+<text x="82" y="488.0" font-size="22" fill="#6A6466" text-anchor="end">1</text>
+<line x1="96" x2="1060" y1="404.0" y2="404.0" stroke="#E4DDD8"/>
+<text x="82" y="412.0" font-size="22" fill="#6A6466" text-anchor="end">2</text>
+<line x1="96" x2="1060" y1="328.0" y2="328.0" stroke="#E4DDD8"/>
+<text x="82" y="336.0" font-size="22" fill="#6A6466" text-anchor="end">3</text>
+<line x1="96" x2="1060" y1="252.0" y2="252.0" stroke="#E4DDD8"/>
+<text x="82" y="260.0" font-size="22" fill="#6A6466" text-anchor="end">4</text>
+<line x1="96" x2="1060" y1="176.0" y2="176.0" stroke="#E4DDD8"/>
+<text x="82" y="184.0" font-size="22" fill="#6A6466" text-anchor="end">5</text>
+<line x1="96" x2="1060" y1="100.0" y2="100.0" stroke="#E4DDD8"/>
+<text x="82" y="108.0" font-size="22" fill="#6A6466" text-anchor="end">6</text>
+<line x1="96" x2="1060" y1="24.0" y2="24.0" stroke="#E4DDD8"/>
+<text x="82" y="32.0" font-size="22" fill="#6A6466" text-anchor="end">7</text>
+<text x="96.0" y="590" font-size="22" fill="#6A6466" text-anchor="middle">0</text>
+<text x="250.2" y="590" font-size="22" fill="#6A6466" text-anchor="middle">200</text>
+<text x="404.5" y="590" font-size="22" fill="#6A6466" text-anchor="middle">400</text>
+<text x="558.7" y="590" font-size="22" fill="#6A6466" text-anchor="middle">600</text>
+<text x="713.0" y="590" font-size="22" fill="#6A6466" text-anchor="middle">800</text>
+<text x="867.2" y="590" font-size="22" fill="#6A6466" text-anchor="middle">1,000</text>
+<text x="1021.4" y="590" font-size="22" fill="#6A6466" text-anchor="middle">1,200</text>
+<line x1="96" x2="1060" y1="556.0" y2="556.0" stroke="#231F20" stroke-width="2"/>
+<text x="578.0" y="628" font-size="24" fill="#231F20" text-anchor="middle">Multipliers at reuse factor 5 (hand count)</text>
+<text x="24" y="290.0" font-size="24" fill="#231F20" text-anchor="middle" transform="rotate(-90 24 290.0)">A→4ℓ efficiency (%)</text>
+<line x1="867.2" x2="867.2" y1="24" y2="556.0" stroke="#231F20" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="877.2" y="54.4" font-size="22" fill="#231F20">1,000-DSP</text>
+<text x="877.2" y="80.4" font-size="22" fill="#231F20">budget</text>
+<line x1="96" x2="1060" y1="492.2" y2="492.2" stroke="#6A6466" stroke-width="2" stroke-dasharray="3 5"/>
+<text x="273.4" y="482.2" font-size="22" fill="#6A6466">lepton count, no ML (0.84%)</text>
+<rect x="628.6" y="243.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="628.6" y="133.7" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="628.6" y="184.4" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="628.6" y="171.5" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="628.6" y="114.5" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="637.1" y="201.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="637.1" y="151.2" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="637.1" y="166.6" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="637.1" y="155.1" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="637.1" y="92.7" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="700.8" y="345.0" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="700.8" y="121.3" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="700.8" y="215.6" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="700.8" y="185.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="700.8" y="152.1" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="713.2" y="336.5" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="713.2" y="134.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="713.2" y="236.9" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="713.2" y="188.2" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="713.2" y="129.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="698.8" y="295.6" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="698.8" y="125.8" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="698.8" y="197.7" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="698.8" y="175.4" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="698.8" y="118.6" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="707.0" y="274.5" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="707.0" y="127.7" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="707.0" y="195.6" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="707.0" y="166.3" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="707.0" y="118.3" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="726.3" x2="726.3" y1="550.4" y2="547.9" stroke="#861910" stroke-width="2"/>
+<circle cx="726.3" cy="549.1" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="724.8" x2="724.8" y1="434.5" y2="418.5" stroke="#861910" stroke-width="2"/>
+<circle cx="724.8" cy="426.5" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="726.1" x2="726.1" y1="288.2" y2="210.8" stroke="#861910" stroke-width="2"/>
+<circle cx="726.1" cy="249.5" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="803.7" x2="803.7" y1="323.9" y2="249.8" stroke="#861910" stroke-width="2"/>
+<circle cx="803.7" cy="286.9" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="787.5" x2="787.5" y1="326.9" y2="293.3" stroke="#861910" stroke-width="2"/>
+<circle cx="787.5" cy="310.1" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="959.2" x2="959.2" y1="372.1" y2="231.1" stroke="#861910" stroke-width="2"/>
+<circle cx="959.2" cy="301.6" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="173.4" x2="173.4" y1="535.9" y2="363.4" stroke="#861910" stroke-width="2"/>
+<circle cx="173.4" cy="449.6" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="172.1" x2="172.1" y1="528.7" y2="413.3" stroke="#861910" stroke-width="2"/>
+<circle cx="172.1" cy="471.0" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="159.8" x2="159.8" y1="556.0" y2="555.5" stroke="#861910" stroke-width="2"/>
+<circle cx="159.8" cy="555.7" r="8" fill="#861910" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="644.1" y1="99.7" x2="527.9" y2="103.8" stroke="#231F20" stroke-width="1.5"/>
+<text x="519.9" y="110.8" font-size="22" fill="#231F20" text-anchor="end">per-object, 6.0% (offline only)</text>
+<line x1="644.1" y1="208.8" x2="527.9" y2="203.0" stroke="#231F20" stroke-width="1.5"/>
+<text x="519.9" y="210.0" font-size="22" fill="#231F20" text-anchor="end">round 1: mean, 4.57%</text>
+<line x1="644.1" y1="162.1" x2="527.9" y2="153.0" stroke="#231F20" stroke-width="1.5"/>
+<text x="519.9" y="160.0" font-size="22" font-weight="700" fill="#231F20" text-anchor="end">round 2: quartic, 5.18%</text>
+<line x1="726.1" y1="249.5" x2="527.9" y2="259.6" stroke="#231F20" stroke-width="1.5"/>
+<text x="519.9" y="266.6" font-size="22" fill="#231F20" text-anchor="end">raw input, per-feature scale</text>
+<line x1="726.3" y1="549.1" x2="527.9" y2="529.4" stroke="#231F20" stroke-width="1.5"/>
+<text x="519.9" y="536.4" font-size="22" fill="#231F20" text-anchor="end">baseline AE, 0.09%</text>
+<line x1="173.4" y1="449.6" x2="288.8" y2="335.6" stroke="#231F20" stroke-width="1.5"/>
+<text x="296.8" y="342.6" font-size="22" fill="#231F20" text-anchor="start">16 features, part 1: 1.40%</text>
+<line x1="172.6" y1="278.4" x2="288.8" y2="293.0" stroke="#231F20" stroke-width="1.5"/>
+<text x="296.8" y="300.0" font-size="22" fill="#231F20" text-anchor="start">same 16 features, sweep 2: 3.65%</text>
+<rect x="165.6" y="271.4" width="14" height="14" rx="2" fill="#2B6CB0" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="644.1" cy="208.8" r="15" fill="none" stroke="#231F20" stroke-width="2.5"/>
+<circle cx="644.1" cy="162.1" r="15" fill="none" stroke="#231F20" stroke-width="2.5"/>
+<circle cx="172.6" cy="278.4" r="15" fill="none" stroke="#231F20" stroke-width="2.5"/>
+<circle cx="896" cy="122" r="12" fill="none" stroke="#231F20" stroke-width="2.5"/><text x="916" y="130" font-size="22" fill="#231F20">synthesized</text>
+<circle cx="124" cy="42" r="8" fill="#861910"/><text x="142" y="50" font-size="22" fill="#231F20">Input study (Waleed), ±1 std</text>
+<rect x="117" y="69" width="14" height="14" rx="2" fill="#2B6CB0"/><text x="142" y="84" font-size="22" fill="#231F20">QAT sweeps, 3-seed means (Manasseh)</text>
+</svg>
